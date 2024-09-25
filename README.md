@@ -89,7 +89,6 @@ Before running any scripts, you need to configure the package with your specific
 2. **Configure Database and SFTP Settings**:  
    Update the configuration file `config_example.py` with your own credentials:
    - Oracle Database connection settings.
-   - SFTP credentials and paths.
    
    After updating, **rename the file to** `config.py`:
    ```bash
@@ -101,11 +100,6 @@ Before running any scripts, you need to configure the package with your specific
    user = "your_db_user"
    dsn = "your_db_dsn"
    lib_dir = "/path/to/your/oracle/libs"
-
-   sftp_hostname = "ftps.nslc.org"
-   sftp_port = 22
-   sftp_username = "your_sftp_username"
-   sftp_private_key_path = "./keys/001574st_nsc_rsa"
    ```
 
 ## Usage
