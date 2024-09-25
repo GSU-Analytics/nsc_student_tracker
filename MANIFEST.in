@@ -8,7 +8,12 @@ recursive-include examples *
 recursive-include test_data *
 recursive-include tests *
 recursive-include uploads *
+
+# Include only the .gitkeep file in the keys directory, but exclude other files like .rsa
 recursive-include keys .gitkeep
+exclude keys/*.rsa
+exclude keys/*.pem
+exclude keys/*.pub
 
 # Exclude sensitive or unnecessary files
 exclude *.pyc
@@ -20,4 +25,4 @@ include config_example.py
 include ncs_student_tracker.yaml
 
 # Include README and any documentation files
-include *.md
+include README.md

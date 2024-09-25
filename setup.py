@@ -1,3 +1,5 @@
+# setup.py
+
 from setuptools import setup, find_packages
 
 # Read the README file for the long description
@@ -29,7 +31,18 @@ setup(
         "pytest>=6.2.1",
         "lightoracle @ git+https://github.com/GSU-Analytics/light_conn.git#egg=lightoracle",
     ],
-    package_data={
-        '': ['*.yaml', '*.csv'],
+        package_data={
+        'nsc_student_tracker': [
+            'examples/*.py',
+            'cleaned_files/*.xlsx',
+            'downloads/*.csv',
+            'uploads/*.txt',
+            'keys/.gitkeep'
+        ],
+    },
+    entry_points={
+        "console_scripts": [
+            "nsc_copy_examples=nsc_student_tracker.copy_examples:copy_examples_to",
+        ],
     },
 )
