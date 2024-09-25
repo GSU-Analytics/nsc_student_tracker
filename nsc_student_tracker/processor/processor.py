@@ -1,0 +1,261 @@
+# processor/processor.py
+
+import re
+import numpy as np
+import pandas as pd
+from datetime import datetime
+from nsc_student_tracker.mappings.cleaner_mappings import (
+    column_mappings,
+    enroll_stat_recode,
+    class_level_recode,
+    term_ranges,
+)
+
+class NSCDataProcessor:
+    """
+    Processes NSC data for analysis and reporting.
+    """
+
+    # Path to the STEM list CSV file
+    STEM_LIST_FILEPATH = "nsc_student_tracker/mappings/STEMList2022.csv"
+
+    def load_and_clean_data(self, filepath):
+        """
+        Load the CSV file and perform basic cleaning.
+        - Convert date columns to proper datetime format.
+        - Handle missing values.
+        - Convert CIP code columns to strings.
+        """
+        # Load the CSV file
+        df = pd.read_csv(filepath, dtype={'Requester Return Field': str}, low_memory=False)
+
+        # Convert time columns to datetime
+        df['Search Date'] = pd.to_datetime(df['Search Date'], format='%Y%m%d', errors='coerce').dt.date
+        df['Enrollment Begin'] = pd.to_datetime(df['Enrollment Begin'], format='%Y%m%d', errors='coerce').dt.date
+        df['Enrollment End'] = pd.to_datetime(df['Enrollment End'], format='%Y%m%d', errors='coerce').dt.date
+        df['Graduation Date'] = pd.to_datetime(df['Graduation Date'], format='%Y%m%d', errors='coerce').dt.date
+
+        # Strip leading/trailing whitespace from column names
+        df.columns = df.columns.str.strip()
+
+        # Handle missing string values
+        df.loc[:, df.select_dtypes(include=['object']).columns] = df.select_dtypes(include=['object']).fillna('')
+
+        # Handle missing numeric values
+        df.loc[:, df.select_dtypes(include=['float64', 'int64']).columns] = df.select_dtypes(include=['float64', 'int64']).fillna(0)
+
+        # Convert CIP code columns to string, removing decimal points and replacing NaNs with empty strings
+        df['Enrollment CIP 1'] = df['Enrollment CIP 1'].astype('Int64').astype(str).replace('<NA>', '')
+        df['Degree CIP 1'] = df['Degree CIP 1'].astype('Int64').astype(str).replace('<NA>', '')
+
+        return df
+
+    def rename_columns(self, df):
+        """
+        Rename columns based on the provided mappings and extract substrings where needed.
+        """
+        df.drop(columns=['Your Unique Identifier'], inplace=True, errors='ignore')  # Drop unnecessary column
+        df.rename(columns=column_mappings, inplace=True)
+
+        # Create new columns based on substring extraction
+        df['PIDM'] = df['Requester Return Field'].apply(lambda x: x.split('.')[0] if pd.notnull(x) and '.' in str(x) else '')
+        df['GSU.Cohort'] = df['Requester Return Field'].apply(lambda x: x.split('.')[1] if pd.notnull(x) and '.' in str(x) else '')
+
+        # Drop the original column
+        df.drop(columns=['Requester Return Field'], inplace=True, errors='ignore')
+        return df
+
+    def parse_degree_titles(self, df_grads):
+        """
+        Classify degree titles based on patterns found in the Degree.Title column.
+        This function applies only to graduates (Grad == 'Y').
+        """
+        # Make an explicit copy of the dataframe
+        df_grads = df_grads.copy()
+
+        # Associate Degree detection
+        df_grads['Degree.Assoc'] = df_grads['Degree.Title'].apply(
+            lambda x: 1 if re.search(r'ASSOC|^SSOCIATE|A\.S|A\. A|AAS|\(AS\)|\(AA\)|^AS |^AA |^AS$|^AA$|^AS-|^AA-|^AGS$|^AA', str(x), re.IGNORECASE) else 0)
+
+        # Bachelor Degree detection
+        df_grads['Degree.Bach'] = df_grads['Degree.Title'].apply(
+            lambda x: 1 if re.search(r'BACH|^ARTIUM B|B\.A|B\.S|A\.B\.|^BA|^BS|^AB$|ACHELOR|^B A|^B S|BBA|B B A|^BFA|^RN TO BSN|^ASN TO BSN|^BGS$|^B\.G\.S\.|^BME$|^BM$|^BIS$', str(x), re.IGNORECASE)
+            and not re.search(r'^BASIC|JURIS|^M\.B\.A\.|/MASTER|POST BACH', str(x), re.IGNORECASE) else 0)
+
+        # Master Degree detection
+        df_grads['Degree.Mast'] = df_grads['Degree.Title'].apply(
+            lambda x: 1 if re.search(r'ASTER|Master|^MASTER|/MASTER|^ARTIUM M|^MA|^MS|^MB|^MP|^MF|^MM|M\.A|M\.S|M\.B|M\.P|M\.F|M A|M S|M B|M P|M F|M M|MBA|ED\.M|MDIV|MHA|MIS|LLM|M OF BUSINESS|LL\. M|M ED|MHS|MOT', str(x), re.IGNORECASE)
+            and not re.search(r'OST MASTER|CERTIFICATE OF MASTERY|^MANAGEMENT|^MARKETING|^CERT GLOBAL', str(x), re.IGNORECASE) else 0)
+
+        # Doctorate Degree detection
+        df_grads['Degree.Doct'] = df_grads['Degree.Title'].apply(
+            lambda x: 1 if re.search(r'^D|DOCTOR|^OCTOR|DR |PHD|PH D|P H D|PH\.D|P\.H\.D|^JD|^J D|^J\.D|^J\. D|^MD$|^M D|^M\.D|^M\. D|^EDD|ED\.D|ED\. D|^PHARMD$|PHARM\.D|PHARM\. D|^AU|^OD$|^O\.D\.|^EDS|ED\.S|ED\. S|ED SPECIALIST', str(x), re.IGNORECASE)
+            and not re.search(r'^DIPLOMA|DIGITAL PAINTING|POSTDOC', str(x), re.IGNORECASE) else 0)
+
+        # Certificate detection
+        df_grads['Degree.Cert'] = df_grads['Degree.Title'].apply(
+            lambda x: 1 if re.search(r'CERT|^CRT|^CTF', str(x), re.IGNORECASE)
+            and not re.search(r'EDUCATION SPECIALIST', str(x), re.IGNORECASE) else 0)
+
+        # Recoding parsed degree titles into a single column 'Degree.Coded'
+        df_grads['Degree.Coded'] = df_grads.apply(lambda row: 'Associate' if row['Degree.Assoc'] == 1 else
+                                                  'Bachelor' if row['Degree.Bach'] == 1 else
+                                                  'Master' if row['Degree.Mast'] == 1 else
+                                                  'Doctoral' if row['Degree.Doct'] == 1 else
+                                                  'Certificate' if row['Degree.Cert'] == 1 else
+                                                  'Other' if pd.notnull(row['Degree.Title']) else pd.NA, axis=1)
+
+        return df_grads
+
+    def assign_stem_cip_codes(self, df, stem_cip_filepath, column_mapping):
+        """
+        Assign STEM designation based on CIP codes in the dataframe.
+        The `stem_cip_filepath` is the file path to a CSV containing STEM-designated CIP codes.
+        """
+        # Load the STEM CIP list from the CSV
+        stem_cip_df = pd.read_csv(stem_cip_filepath, usecols=['2020 CIP Code'])
+
+        # Convert the CIP codes to strings and clean them
+        stem_cip_df['2020 CIP Code'] = stem_cip_df['2020 CIP Code'].astype(str).str.replace('.', '').str.strip()
+        # Convert the STEM CIP list into a set for efficient lookup
+        stem_cip_list = set(stem_cip_df['2020 CIP Code'].tolist())
+
+        # Function to determine if a CIP code is a STEM code
+        def is_stem(cip_code):
+            if pd.notnull(cip_code):
+                cip_code = str(cip_code).replace('.', '').strip()
+                return cip_code in stem_cip_list
+            else:
+                return False
+
+        # Iterate over the column mappings and apply the STEM designation
+        for target_col, new_col in column_mapping.items():
+            df[new_col] = df[target_col].apply(is_stem).astype(int)
+
+        return df
+
+    def recode_first_term(self, df, pidm_col, term_col, coll_code_col):
+        """
+        Recode the first enrollment term for each student at each institution.
+        Adds a new column 'First.Enroll.Ind' indicating the first enrollment.
+        """
+        # Group by PIDM and Coll.Code and find the earliest term
+        first_term_df = df.groupby([pidm_col, coll_code_col])[term_col].min().reset_index()
+        first_term_df['First.Enroll.Ind'] = 1  # Indicator for first enrollment
+
+        # Merge to find the first enrollment term for each student at each institution
+        df = df.merge(first_term_df, on=[pidm_col, coll_code_col, term_col], how='left')
+        df['First.Enroll.Ind'] = df['First.Enroll.Ind'].fillna(0).astype(int)
+
+        return df
+
+    def recode_first_non_gsu_term(self, df, pidm_col, term_col, coll_code_col, gsu_prefix='001574'):
+        """
+        Recode the first non-GSU enrollment term for each student.
+        Adds a new column 'First.NonGSU.Ind' indicating the first non-GSU enrollment.
+        """
+        # Filter out GSU rows
+        non_gsu_df = df[~df[coll_code_col].str.startswith(gsu_prefix)].copy()
+
+        # Group by PIDM and find the earliest term for non-GSU institutions
+        first_non_gsu_df = non_gsu_df.groupby(pidm_col)[term_col].min().reset_index()
+        first_non_gsu_df['First.NonGSU.Ind'] = 1  # Indicator for first non-GSU enrollment
+
+        # Merge to find the first non-GSU enrollment term for each student
+        df = df.merge(first_non_gsu_df, on=[pidm_col, term_col], how='left')
+        df['First.NonGSU.Ind'] = df['First.NonGSU.Ind'].fillna(0).astype(int)
+
+        return df
+
+    def recode_status(self, df):
+        """
+        Recode the enrollment status column to a more readable format.
+        """
+        df = df.copy()
+        # Recode the Enroll.Stat column
+        df['Enroll.Stat1'] = df['Enroll.Stat'].map(enroll_stat_recode)
+        return df
+
+    def recode_class(self, df):
+        """
+        Recode the class level column to a more readable format.
+        """
+        df = df.copy()
+        df['Class1'] = df['Class'].map(class_level_recode)
+        return df
+
+    def recode_term(self, df, column_mapping, term_ranges=term_ranges):
+        """
+        Recode the term based on the month using dynamic ranges for specified columns.
+        """
+        def get_term(date):
+            if pd.isna(date):
+                return np.nan
+            month = date.month
+            year = date.year
+
+            # Loop through the term ranges to find which one matches the month
+            for start_month, end_month, term_code in term_ranges:
+                if start_month <= month <= end_month:
+                    return f"{year}{term_code}"
+            return np.nan  # Fallback if no range matches
+
+        # Iterate over the column_mapping dictionary to recode each specified column
+        for target_col, new_col in column_mapping.items():
+            df[new_col] = df[target_col].apply(get_term)
+
+        return df
+
+    def filter_graduate_records(self, df):
+        """
+        Filter the data to include only graduate records where Grad == 'Y'.
+        """
+        return df[df['Grad'] == 'Y'].copy()
+
+    def filter_enrollment_records(self, df):
+        """
+        Filter the data to include only enrollment records where Grad == 'N' and Found == 'Y'.
+        """
+        return df[(df['Grad'] == 'N') & (df['Found'] == 'Y')].copy()
+
+    def export_to_excel(self, df_full, df_grads, df_enrollment, output_filepath):
+        """
+        Export the full dataset, graduate records, and enrollment records to an Excel workbook
+        with separate sheets for each dataset.
+        """
+        with pd.ExcelWriter(output_filepath) as writer:
+            df_full.to_excel(writer, sheet_name='Full Dataset', index=False)
+            df_grads.to_excel(writer, sheet_name='Graduate Records', index=False)
+            df_enrollment.to_excel(writer, sheet_name='Enrollment Records', index=False)
+
+    def process_nsc_data(self, input_filepath, output_filepath):
+        """
+        Encapsulates the entire process of loading, cleaning, processing,
+        and exporting the NSC data to an Excel file.
+        - input_filepath: Path to the input CSV file
+        - output_filepath: Path to the output Excel file
+        """
+
+        # Load and clean data
+        df = self.load_and_clean_data(input_filepath)
+
+        # Rename columns
+        df = self.rename_columns(df)
+
+        # Filter graduate records and apply degree parsing to graduates only
+        df_grads = self.filter_graduate_records(df)
+        df_grads = self.parse_degree_titles(df_grads)
+        df_grads = self.assign_stem_cip_codes(df_grads, self.STEM_LIST_FILEPATH, column_mapping={'Degree.Major1.CIP': 'Grad.STEM.Ind'})
+        df_grads = self.recode_term(df_grads, column_mapping={'Grad.Date': 'Grad.Term'})
+
+        # Filter enrollment records (no degree parsing applied here)
+        df_enrollment = self.filter_enrollment_records(df)
+        df_enrollment = self.recode_status(df_enrollment)
+        df_enrollment = self.recode_class(df_enrollment)
+        df_enrollment = self.assign_stem_cip_codes(df_enrollment, self.STEM_LIST_FILEPATH, column_mapping={'Enroll.Major1.CIP': 'Enrl.STEM.Ind'})
+        df_enrollment = self.recode_term(df_enrollment, column_mapping={'Enroll.Begin': 'Enroll.Term'})
+        df_enrollment = self.recode_first_term(df_enrollment, 'PIDM', 'Enroll.Term', 'Coll.Code')
+        df_enrollment = self.recode_first_non_gsu_term(df_enrollment, 'PIDM', 'Enroll.Term', 'Coll.Code')
+
+        # Export all to Excel
+        self.export_to_excel(df, df_grads, df_enrollment, output_filepath)

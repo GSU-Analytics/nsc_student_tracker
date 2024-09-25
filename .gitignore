@@ -1,0 +1,15 @@
+*.csv
+*.txt
+*.xlsx
+config.py
+main.py
+*.pyc
+__pycache__/
+.pytest_cache/
+001574st_nsc_rsa
+001574st_nsc_rsa.pub
+!upload_sample_invalid.txt
+!upload_sample_valid.txt
+!STEMList2022.csv
+!download_sample_clean.xlsx
+!download_sample.csv

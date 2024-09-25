@@ -1,0 +1,23 @@
+# Include all Python source files and non-Python files for the package
+recursive-include nsc_student_tracker *
+
+# Include the cleaned_files, downloads, examples, test_data, tests, and uploads directories
+recursive-include cleaned_files * 
+recursive-include downloads * 
+recursive-include examples *
+recursive-include test_data *
+recursive-include tests *
+recursive-include uploads *
+recursive-include keys .gitkeep
+
+# Exclude sensitive or unnecessary files
+exclude *.pyc
+exclude __pycache__/
+exclude .pytest_cache/
+
+# Include specific config example file and YAML configuration
+include config_example.py
+include ncs_student_tracker.yaml
+
+# Include README and any documentation files
+include *.md
