@@ -21,9 +21,12 @@ def copy_examples_to(destination_dir=None):
         package_dir / 'uploads',
         package_dir / 'keys'
     ]
+    
+    # Path to the config_example.py file inside nsc_student_tracker
+    config_file = package_dir / 'config_example.py'
 
-    # Path to the config_example.py file
-    config_file = package_dir.parent / 'config_example.py'
+    # Path to the ncs_student_tracker.yaml file inside nsc_student_tracker
+    yaml_file = package_dir / 'ncs_student_tracker.yaml'
 
     # Set destination directory
     if destination_dir is None:
@@ -49,6 +52,13 @@ def copy_examples_to(destination_dir=None):
         print(f"Copied 'config_example.py' to '{destination_dir}'")
     else:
         print(f"'config_example.py' not found!")
+
+    # Copy ncs_student_tracker.yaml
+    if yaml_file.exists():
+        shutil.copy(yaml_file, destination_dir)
+        print(f"Copied 'ncs_student_tracker.yaml' to '{destination_dir}'")
+    else:
+        print(f"'ncs_student_tracker.yaml' not found!")
 
 if __name__ == "__main__":
     copy_examples_to()

@@ -181,6 +181,13 @@ class FileManager:
             file_list = self.sftp.listdir_attr(remote_dir)
             matched_files = sorted(file_list, key=lambda f: f.st_mtime, reverse=True)[:count]
 
+            if not matched_files:
+                print(f"No files found in the remote directory.")
+                return
+            
+            if not os.path.exists(local_dir):
+                os.makedirs(local_dir)
+
             for file_attr in matched_files:
                 remote_file = os.path.join(remote_dir, file_attr.filename)
                 local_file = os.path.join(local_dir, file_attr.filename)

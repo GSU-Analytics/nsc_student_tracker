@@ -19,8 +19,8 @@ global-exclude __pycache__/
 global-exclude .pytest_cache/
 
 # Include specific config example file and YAML configuration
-include config_example.py
-include ncs_student_tracker.yaml
+include nsc_student_tracker/config_example.py
+include nsc_student_tracker/ncs_student_tracker.yaml
 
 # Include README and any documentation files
 include README.md
