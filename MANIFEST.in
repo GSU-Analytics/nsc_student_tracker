@@ -1,24 +1,22 @@
 # Include all Python source files and non-Python files for the package
 recursive-include nsc_student_tracker *
 
-# Include the cleaned_files, downloads, examples, test_data, tests, and uploads directories
-recursive-include cleaned_files * 
-recursive-include downloads * 
-recursive-include examples *
-recursive-include test_data *
-recursive-include tests *
-recursive-include uploads *
+# Include the examples, cleaned_files, downloads, uploads, and keys directories
+recursive-include nsc_student_tracker/examples *
+recursive-include nsc_student_tracker/cleaned_files *
+recursive-include nsc_student_tracker/downloads *
+recursive-include nsc_student_tracker/uploads *
+recursive-include nsc_student_tracker/keys *
 
-# Include only the .gitkeep file in the keys directory, but exclude other files like .rsa
-recursive-include keys .gitkeep
-exclude keys/*.rsa
-exclude keys/*.pem
-exclude keys/*.pub
+# Exclude sensitive key files in the keys directory
+exclude nsc_student_tracker/keys/*.rsa
+exclude nsc_student_tracker/keys/*.pem
+exclude nsc_student_tracker/keys/*.pub
 
-# Exclude sensitive or unnecessary files
-exclude *.pyc
-exclude __pycache__/
-exclude .pytest_cache/
+# Exclude unnecessary files and cache directories
+global-exclude *.pyc
+global-exclude __pycache__/
+global-exclude .pytest_cache/
 
 # Include specific config example file and YAML configuration
 include config_example.py

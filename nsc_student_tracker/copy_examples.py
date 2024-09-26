@@ -1,25 +1,29 @@
-# file: nsc_student_tracker/copy_examples.py
 import os
 import shutil
 from pathlib import Path
 
 def copy_examples_to(destination_dir=None):
     """
-    Copy the examples and sample data files to a user-specified directory.
+    Copy the examples, sample data files, config_example.py, and keys directory to a user-specified directory.
     
     Parameters:
     - destination_dir (str): Path to the directory where the files should be copied.
                              If not provided, defaults to the current working directory.
     """
+    # The package directory
     package_dir = Path(__file__).resolve().parent
 
-    # Paths to example directories within the package
+    # Paths to example directories and config_example.py within the package
     example_dirs = [
         package_dir / 'examples',
         package_dir / 'cleaned_files',
         package_dir / 'downloads',
-        package_dir / 'uploads'
+        package_dir / 'uploads',
+        package_dir / 'keys'
     ]
+
+    # Path to the config_example.py file
+    config_file = package_dir.parent / 'config_example.py'
 
     # Set destination directory
     if destination_dir is None:
@@ -29,12 +33,22 @@ def copy_examples_to(destination_dir=None):
 
     # Ensure destination directory exists
     os.makedirs(destination_dir, exist_ok=True)
+    print(f"Destination directory: {destination_dir}")
 
     # Copy each directory of example files
     for example_dir in example_dirs:
         if example_dir.exists():
             shutil.copytree(example_dir, destination_dir / example_dir.name, dirs_exist_ok=True)
             print(f"Copied '{example_dir.name}' to '{destination_dir}'")
+        else:
+            print(f"Directory '{example_dir}' not found!")
+
+    # Copy config_example.py
+    if config_file.exists():
+        shutil.copy(config_file, destination_dir)
+        print(f"Copied 'config_example.py' to '{destination_dir}'")
+    else:
+        print(f"'config_example.py' not found!")
 
 if __name__ == "__main__":
     copy_examples_to()

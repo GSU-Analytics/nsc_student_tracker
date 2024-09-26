@@ -16,7 +16,7 @@ setup(
     long_description_content_type="text/markdown",
     url="https://github.com/GSU-Analytics/nsc_student_tracker",
     packages=find_packages(),
-    include_package_data=True,
+    include_package_data=True,  # Ensures MANIFEST.in is used
     classifiers=[
         "Programming Language :: Python :: 3",
         "License :: OSI Approved :: MIT License",
@@ -31,7 +31,7 @@ setup(
         "pytest>=6.2.1",
         "lightoracle @ git+https://github.com/GSU-Analytics/light_conn.git#egg=lightoracle",
     ],
-        package_data={
+    package_data={
         'nsc_student_tracker': [
             'examples/*.py',
             'cleaned_files/*.xlsx',

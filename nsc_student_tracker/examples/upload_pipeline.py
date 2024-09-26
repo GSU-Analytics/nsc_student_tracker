@@ -1,4 +1,4 @@
-# end_to_end_process.py
+# upload_pipeline.py
 
 """
 This script demonstrates an end-to-end process using the nsc_student_tracker package:
@@ -24,7 +24,7 @@ import os
 from datetime import datetime, timedelta
 from lightoracle import LightOracleConnection
 from nsc_student_tracker import DataCleaner, FileManager, NSCQueryGenerator, Validator
-import nsc_student_tracker.config as config
+import config as config
 
 def main():
     # Upload file details
