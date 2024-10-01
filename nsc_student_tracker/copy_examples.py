@@ -15,7 +15,6 @@ def copy_examples_to(destination_dir=None):
 
     # Paths to example directories and config_example.py within the package
     example_dirs = [
-        package_dir / 'sample_scripts',
         package_dir / 'sample_queries',
         package_dir / 'cleaned_files',
         package_dir / 'downloads',
@@ -28,6 +27,18 @@ def copy_examples_to(destination_dir=None):
 
     # Path to the ncs_student_tracker.yaml file inside nsc_student_tracker
     yaml_file = package_dir / 'ncs_student_tracker.yaml'
+
+    # Path to dowload_remote_file.py
+    download_remote_file = package_dir / 'download_remote_file.py'
+
+    # Path to upload_pipeline.py
+    upload_pipeline = package_dir / 'upload_pipeline.py'
+
+    # Path to process_downloaded_files.py
+    process_downloaded_files = package_dir / 'process_downloaded_files.py'
+
+    # Path to validate_upload_file.py
+    validate_upload_file = package_dir / 'validate_upload_file.py'
 
     # Set destination directory
     if destination_dir is None:
@@ -60,6 +71,34 @@ def copy_examples_to(destination_dir=None):
         print(f"Copied 'ncs_student_tracker.yaml' to '{destination_dir}'")
     else:
         print(f"'ncs_student_tracker.yaml' not found!")
+
+    # Copy download_remote_file.py
+    if download_remote_file.exists():
+        shutil.copy(download_remote_file, destination_dir)
+        print(f"Copied 'download_remote_file.py' to '{destination_dir}'")
+    else:
+        print(f"'download_remote_file.py' not found!")
+
+    # Copy upload_pipeline.py
+    if upload_pipeline.exists():
+        shutil.copy(upload_pipeline, destination_dir)
+        print(f"Copied 'upload_pipeline.py' to '{destination_dir}'")
+    else:
+        print(f"'upload_pipeline.py' not found!")
+
+    # Copy process_downloaded_files.py
+    if process_downloaded_files.exists():
+        shutil.copy(process_downloaded_files, destination_dir)
+        print(f"Copied 'process_downloaded_files.py' to '{destination_dir}'")
+    else:
+        print(f"'process_downloaded_files.py' not found!")
+
+    # Copy validate_upload_file.py
+    if validate_upload_file.exists():
+        shutil.copy(validate_upload_file, destination_dir)
+        print(f"Copied 'validate_upload_file.py' to '{destination_dir}'")
+    else:
+        print(f"'validate_upload_file.py' not found!")
 
 if __name__ == "__main__":
     copy_examples_to()
