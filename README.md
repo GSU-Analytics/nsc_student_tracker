@@ -28,7 +28,7 @@ First, create and activate a Conda environment to isolate the dependencies of th
 
    After creating the environment, activate it:
 
-   ```bash
+   ```cmd
    conda activate nsc_student_tracker
    ```
 
@@ -76,6 +76,30 @@ Now that you have set up your local environment, you can install the `nsc_studen
    conda env create -f ncs_student_tracker.yaml
    conda activate ncs_student_tracker
    ```
+
+## Copying Example Files
+
+If you have installed the package via git, entering `nsc_copy_examples` via the command line, can be used to copy example files and folders to a specified directory. This is useful for setting up a working environment and seeing sample code.
+
+To use `nsc_copy_examples`, run the following command in your terminal or command prompt within the activated Conda environment:
+
+```cmd
+nsc_copy_examples
+```
+
+The following files and folders will be copied to the destination:
+
+- **`sample_queries`**: Contains example SQL queries for testing the database connection.
+- **`cleaned_files/`**: Contains cleaned Excel output files.
+- **`downloads/`**: Contains sample input CSV files for testing purposes.
+- **`uploads/`**: Contains sample text files for testing the validation process.
+- **`keys/`**: Placeholder folder for your RSA key for SFTP operations.
+- **`config_example.py`**: Example configuration file to be updated with your settings.
+- **`ncs_student_tracker.yaml`**: Conda environment file for setting up the package.
+- **`download_remote_file.py`**: Script to download files from the remote SFTP server.
+- **`upload_pipeline.py`**: Script to run the upload process.
+- **`process_downloaded_files.py`**: Script to process downloaded files.
+- **`validate_upload_file.py`**: Script to validate upload files before transferring to the SFTP server.
 
 ## Configuration
 

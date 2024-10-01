@@ -24,7 +24,7 @@ from nsc_student_tracker import Validator
 def main():
     # Define the upload directory and file name to validate
     upload_dir = "./uploads"
-    filename = "upload_sample.txt"  # Replace with your file name
+    filename = "upload_sample_invalid.txt"  # Replace with your file name
     filepath = os.path.join(upload_dir, filename)
 
     # Initialize the validator
