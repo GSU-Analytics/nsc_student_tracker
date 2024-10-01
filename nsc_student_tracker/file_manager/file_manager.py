@@ -49,12 +49,18 @@ class FileManager:
         # Full path to save the file
         full_path = os.path.join(folder_path, filename)
 
-        # Define the headers that should remain
-        initial_headers = ['H1', '001574', '00', 'Georgia State University', today_date, report_type, 'I']
+        # Define the headers that should remain, making sure each value is a string
+        initial_headers = [
+            'H1', '001574', '00', 'Georgia State University', 
+            today_date, report_type, 'I'
+        ]
+
+        # Ensure no None values exist in the headers
+        headers = [str(header) if header is not None else '' for header in initial_headers]
         
         # Create a list of headers: keep the initial headers and replace others with empty strings
-        headers = initial_headers + [''] * (df.shape[1] - len(initial_headers))
-        
+        headers += [''] * (df.shape[1] - len(headers))
+
         # Save the DataFrame with the headers manipulated as needed
         with open(full_path, 'w', newline='', encoding='utf-8') as f:
             # Write the modified header row
