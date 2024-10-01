@@ -118,24 +118,24 @@ def main(query_type, term_values=None, report_type=None, submission_id=None, que
         error_message = f"File '{local_filepath}' is invalid.\nValidation failed with the following errors:\n" + "\n".join(errors)
         raise Exception(error_message)
 
-    # # 6. Upload the file to the SFTP server
-    # file_manager.create_sftp_client(hostname, port, username, private_key_path)
+    # 6. Upload the file to the SFTP server
+    file_manager.create_sftp_client(hostname, port, username, private_key_path)
 
-    # # Check if SFTP connection was established
-    # if not file_manager.sftp:
-    #     print("Failed to establish an SFTP connection.")
-    #     return
+    # Check if SFTP connection was established
+    if not file_manager.sftp:
+        print("Failed to establish an SFTP connection.")
+        return
 
-    # try:
-    #     # Upload the file
-    #     remote_filepath = os.path.join(remote_upload_dir, output_filename)
-    #     file_manager.upload_file(local_filepath, remote_filepath)
-    #     print(f"Uploaded file '{local_filepath}' to '{remote_filepath}' successfully.")
-    # except Exception as e:
-    #     print(f"An error occurred during file upload: {str(e)}")
-    # finally:
-    #     # Close the SFTP connection
-    #     file_manager.close_sftp_connection()
+    try:
+        # Upload the file
+        remote_filepath = os.path.join(remote_upload_dir, output_filename)
+        file_manager.upload_file(local_filepath, remote_filepath)
+        print(f"Uploaded file '{local_filepath}' to '{remote_filepath}' successfully.")
+    except Exception as e:
+        print(f"An error occurred during file upload: {str(e)}")
+    finally:
+        # Close the SFTP connection
+        file_manager.close_sftp_connection()
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Upload pipeline script for NSC student tracker.")
