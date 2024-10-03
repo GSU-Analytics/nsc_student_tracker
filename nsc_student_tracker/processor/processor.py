@@ -1,5 +1,6 @@
 # processor/processor.py
 
+import os
 import re
 import numpy as np
 import pandas as pd
@@ -44,9 +45,9 @@ class NSCDataProcessor:
         # Handle missing numeric values
         df.loc[:, df.select_dtypes(include=['float64', 'int64']).columns] = df.select_dtypes(include=['float64', 'int64']).fillna(0)
 
-        # Convert CIP code columns to string, removing decimal points and replacing NaNs with empty strings
-        df['Enrollment CIP 1'] = df['Enrollment CIP 1'].astype('Int64').astype(str).replace('<NA>', '')
-        df['Degree CIP 1'] = df['Degree CIP 1'].astype('Int64').astype(str).replace('<NA>', '')
+        # Clean CIP code columns to ensure they are numeric, then convert to string
+        df['Enrollment CIP 1'] = pd.to_numeric(df['Enrollment CIP 1'], errors='coerce').fillna(0).astype('Int64').astype(str).replace('<NA>', '')
+        df['Degree CIP 1'] = pd.to_numeric(df['Degree CIP 1'], errors='coerce').fillna(0).astype('Int64').astype(str).replace('<NA>', '')
 
         return df
 
@@ -218,24 +219,48 @@ class NSCDataProcessor:
         """
         return df[(df['Grad'] == 'N') & (df['Found'] == 'Y')].copy()
 
-    def export_to_excel(self, df_full, df_grads, df_enrollment, output_filepath):
+    def export_to_csv(self, df, df_grads, df_enrollment, output_directory):
         """
-        Export the full dataset, graduate records, and enrollment records to an Excel workbook
-        with separate sheets for each dataset.
+        Exports the data frames to separate CSV files in the specified directory.
+        
+        Args:
+            df (DataFrame): The complete cleaned DataFrame.
+            df_grads (DataFrame): The filtered graduates DataFrame.
+            df_enrollment (DataFrame): The filtered enrollment DataFrame.
+            output_directory (str): Path to the output directory.
         """
-        with pd.ExcelWriter(output_filepath) as writer:
-            df_full.to_excel(writer, sheet_name='Full Dataset', index=False)
-            df_grads.to_excel(writer, sheet_name='Graduate Records', index=False)
-            df_enrollment.to_excel(writer, sheet_name='Enrollment Records', index=False)
+        os.makedirs(output_directory, exist_ok=True)
+        
+        df.to_csv(os.path.join(output_directory, 'all_data.csv'), index=False)
+        df_grads.to_csv(os.path.join(output_directory, 'graduates.csv'), index=False)
+        df_enrollment.to_csv(os.path.join(output_directory, 'enrollment.csv'), index=False)
 
-    def process_nsc_data(self, input_filepath, output_filepath):
+    def export_to_excel(self, df, df_grads, df_enrollment, output_filepath):
+        """
+        Exports the data frames to an Excel workbook with separate sheets.
+        
+        Args:
+            df (DataFrame): The complete cleaned DataFrame.
+            df_grads (DataFrame): The filtered graduates DataFrame.
+            df_enrollment (DataFrame): The filtered enrollment DataFrame.
+            output_filepath (str): Path to the output Excel file.
+        """
+        with pd.ExcelWriter(output_filepath, engine='xlsxwriter') as writer:
+            df.to_excel(writer, sheet_name='All Data', index=False)
+            df_grads.to_excel(writer, sheet_name='Graduates', index=False)
+            df_enrollment.to_excel(writer, sheet_name='Enrollment', index=False)
+
+    def process_nsc_data(self, input_filepath, output_path, output_format='excel'):
         """
         Encapsulates the entire process of loading, cleaning, processing,
-        and exporting the NSC data to an Excel file.
-        - input_filepath: Path to the input CSV file
-        - output_filepath: Path to the output Excel file
+        and exporting the NSC data to CSV files or an Excel workbook.
+        
+        Args:
+            input_filepath (str): Path to the input CSV file.
+            output_path (str): Path to the output directory (for CSV) or file (for Excel).
+            output_format (str): Format for saving the output, either 'csv' or 'excel'.
         """
-
+        
         # Load and clean data
         df = self.load_and_clean_data(input_filepath)
 
@@ -257,5 +282,10 @@ class NSCDataProcessor:
         df_enrollment = self.recode_first_term(df_enrollment, 'PIDM', 'Enroll.Term', 'Coll.Code')
         df_enrollment = self.recode_first_non_gsu_term(df_enrollment, 'PIDM', 'Enroll.Term', 'Coll.Code')
 
-        # Export all to Excel
-        self.export_to_excel(df, df_grads, df_enrollment, output_filepath)
+        # Export to CSV or Excel based on the format specified
+        if output_format.lower() == 'csv':
+            self.export_to_csv(df, df_grads, df_enrollment, output_path)
+        elif output_format.lower() == 'excel':
+            self.export_to_excel(df, df_grads, df_enrollment, output_path)
+        else:
+            raise ValueError("Invalid output format. Please specify 'csv' or 'excel'.")
