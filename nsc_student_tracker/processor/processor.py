@@ -58,12 +58,13 @@ class NSCDataProcessor:
         df.drop(columns=['Your Unique Identifier'], inplace=True, errors='ignore')  # Drop unnecessary column
         df.rename(columns=column_mappings, inplace=True)
 
-        # Create new columns based on substring extraction
-        df['PIDM'] = df['Requester Return Field'].apply(lambda x: x.split('.')[0] if pd.notnull(x) and '.' in str(x) else '')
-        df['GSU.Cohort'] = df['Requester Return Field'].apply(lambda x: x.split('.')[1] if pd.notnull(x) and '.' in str(x) else '')
+        if 'Requester Return Field' in df.columns:
+            if df['Requester Return Field'].notna().all() and df['Requester Return Field'].str.contains(r'\.').all():
+                df[['PIDM', 'GSU.Cohort']] = df['Requester Return Field'].str.split('.', expand=True)
+                df.drop(columns=['Requester Return Field'], inplace=True, errors='ignore')
+            else:
+                df.rename(columns={'Requester Return Field': 'PIDM'}, inplace=True)
 
-        # Drop the original column
-        df.drop(columns=['Requester Return Field'], inplace=True, errors='ignore')
         return df
 
     def parse_degree_titles(self, df_grads):

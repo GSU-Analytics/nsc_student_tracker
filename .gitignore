@@ -1,6 +1,7 @@
 *.csv
 *.txt
 *.xlsx
+*.htm
 config.py
 main.py
 *.pyc
