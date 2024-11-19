@@ -15,7 +15,7 @@ def copy_examples_to(destination_dir=None):
 
     # Paths to example directories and config_example.py within the package
     example_dirs = [
-        package_dir / 'sample_queries',
+        package_dir / 'query_files',
         package_dir / 'cleaned_files',
         package_dir / 'downloads',
         package_dir / 'uploads',

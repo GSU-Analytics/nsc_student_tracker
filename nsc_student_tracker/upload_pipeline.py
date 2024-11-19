@@ -1,42 +1,43 @@
+# upload_pipeline.py
+
 """
 This script demonstrates an end-to-end process using the `nsc_student_tracker` package:
-- Executes an SQL query to retrieve data from either a user-defined script or a file.
+- Executes an SQL query defined in a user-provided SQL file.
+- Validates the base query result to ensure it returns a list of valid seven-digit PIDM values.
+- Generates a general SQL query based on the validated base query.
 - Cleans the resulting DataFrame.
 - Saves the cleaned data to a tab-separated .txt file.
 - Validates the saved file for formatting and content.
 - Uploads the validated file to a remote SFTP server.
 
 Functionality:
-1. Connects to an Oracle database and executes an SQL query.
-2. Cleans the data using the `DataCleaner` class.
-3. Saves the cleaned data to a tab-separated .txt file.
-4. Validates the file using the `Validator` class.
-5. Uploads the file to a remote SFTP server using `FileManager`.
+1. Reads an SQL query from a file.
+2. Connects to an Oracle database and executes the base SQL query.
+3. Validates the base query result to ensure it contains only seven-digit PIDM values.
+4. Generates a general SQL query using the `NSCQueryGenerator` class.
+5. Executes the generated query to retrieve data.
+6. Cleans the data using the `DataCleaner` class.
+7. Saves the cleaned data to a tab-separated .txt file.
+8. Validates the file using the `Validator` class.
+9. Uploads the file to a remote SFTP server using `FileManager`.
 
 Usage:
 Ensure you have the correct configurations for the Oracle database and SFTP server before running the script.
 
 Args:
-    query_type (str): Type of query to execute. Options are 'from_script' or 'from_file'.
-    term_values (list[str], optional): List of term values. Required if `query_type` is 'from_script'.
-    report_type (str, optional): Report type, either 'PA' or 'SE'. Required if `query_type` is 'from_script'.
-    submission_id (str, optional): Submission ID. Required if `query_type` is 'from_script'.
-    query_file_path (str, optional): Path to the SQL query file. Required if `query_type` is 'from_file'.
+    sql_file (str): The name of the SQL file located in the query folder (e.g., us_code.sql).
+    report_type (str): Report type, either 'CO', 'DA', 'PA', or 'SE'.
 
 Examples:
-    Running the script using a generated query from script parameters:
+    Running the script with a provided SQL file:
 
-        $ python upload_pipeline.py from_script --term_values 201908 202008 202108 --report_type PA --submission_id FALL20192023_APPS
-
-    Running the script using a query from an SQL file:
-
-        $ python upload_pipeline.py from_file --query_file_path ./queries/query_file.sql --report_type PA
+        $ python upload_pipeline.py us_code.sql PA
 
 Returns:
     None
 
 Raises:
-    ValueError: If required arguments are missing based on the `query_type`.
+    ValueError: If the base query result is invalid or required arguments are missing.
     Exception: If the file fails validation or an error occurs during upload.
 
 Requirements:
@@ -47,6 +48,7 @@ Requirements:
 
 """
 
+
 import os
 import argparse
 from datetime import datetime, timedelta
@@ -54,13 +56,16 @@ from lightoracle import LightOracleConnection
 from nsc_student_tracker import DataCleaner, FileManager, NSCQueryGenerator, Validator
 import config as config
 
-def main(query_type, term_values=None, report_type=None, submission_id=None, query_file_path=None):
+# Constants for paths
+LOCAL_UPLOAD_DIR = "./uploads"
+LOCAL_QUERY_DIR = "./query_files"
+REMOTE_UPLOAD_DIR = '/Home/001574st/'
+
+def main(sql_file, report_type):
     # Upload file details
     ftp_account = "001574ST"
-    local_upload_dir = "./uploads"
     today_date = datetime.today().strftime('%Y%m%d')
-    search_begin_date = (datetime.today() - timedelta(days=60)).strftime('%Y%m%d')
-    remote_upload_dir = '/Home/001574st/'
+    search_begin_date = today_date #(datetime.today() - timedelta(days=60)).strftime('%Y%m%d')
 
     # SFTP connection details
     hostname = 'ftps.nslc.org'
@@ -71,44 +76,35 @@ def main(query_type, term_values=None, report_type=None, submission_id=None, que
     # Initialize components
     file_manager = FileManager()
 
-    # 1. SQL Query Generation
-    if query_type == 'from_script':
-        if not term_values or not report_type or not submission_id:
-            raise ValueError("For 'from_script' query type, 'term_values', 'report_type', and 'submission_id' must be provided.")
-        
-        output_filename = file_manager.generate_file_name(ftp_account, submission_id, report_type)
-        query_generator = NSCQueryGenerator(term_values, today_date, report_type, search_begin_date)
-        query = query_generator.generate_query()
+    # Validate SQL Query Path and Generate Output Filepath
+    query_path = file_manager.validate_query_path(sql_file, LOCAL_QUERY_DIR)
+    local_filepath = file_manager.generate_output_filepath(sql_file, ftp_account, report_type, LOCAL_UPLOAD_DIR)
 
-    elif query_type == 'from_file':
-        if not query_file_path:
-            raise ValueError("For 'from_file' query type, 'query_file_path' must be provided.")
-        
-        # Read the SQL query from the file and remove the ";" if present
-        with open(query_file_path, 'r') as file:
-            query = file.read().replace(';', '')
-        
-        output_filename = os.path.splitext(os.path.basename(query_file_path))[0] + ".txt"
-    else:
-        raise ValueError("Invalid 'query_type' provided. Must be 'from_script' or 'from_file'.")
+    # SQL Query Generation
+    query_generator = NSCQueryGenerator(today_date, report_type, search_begin_date)
+    base_query = query_generator.read_sql_query(query_path)
 
-    local_filepath = os.path.join(local_upload_dir, output_filename)
-
-    # 2. Execute the query using lightoracle and get the data
+    # Validate the base query 
     oracle_conn = LightOracleConnection(config.user, config.dsn, config.lib_dir)
+    base_query_df = oracle_conn.execute_query(base_query)
+    base_query_values = base_query_df.iloc[:, 0].tolist()
+    query_generator.validate_base_query(base_query_values)
+
+    # Execute the query using lightoracle and get the data
+    query = query_generator.generate_general_sql_query(base_query)
     df = oracle_conn.execute_query(query)
     print(f"Query executed successfully. Retrieved {len(df)} rows.")
 
-    # 3. Clean the data
+    # Clean the data
     data_cleaner = DataCleaner()
     df_cleaned = data_cleaner.clean_all_columns(df)
     print(f"Data cleaned. {len(df) - len(df_cleaned)} rows removed during cleaning.")
 
-    # 4. Save the cleaned DataFrame as a .txt file
-    file_manager.save_to_tab_separated_file(df_cleaned, today_date, local_upload_dir, output_filename, report_type)
+    # Save the cleaned DataFrame as a .txt file
+    file_manager.save_to_tab_separated_file(df_cleaned, today_date, LOCAL_UPLOAD_DIR, os.path.basename(local_filepath), report_type)
     print(f"Cleaned data saved to '{local_filepath}'.")
 
-    # 5. Validate the file
+    # Validate the file
     validator = Validator()
     is_valid, errors = validator.validate_file(local_filepath)
 
@@ -118,7 +114,7 @@ def main(query_type, term_values=None, report_type=None, submission_id=None, que
         error_message = f"File '{local_filepath}' is invalid.\nValidation failed with the following errors:\n" + "\n".join(errors)
         raise Exception(error_message)
 
-    # 6. Upload the file to the SFTP server
+    # Upload the file to the SFTP server
     file_manager.create_sftp_client(hostname, port, username, private_key_path)
 
     # Check if SFTP connection was established
@@ -128,7 +124,7 @@ def main(query_type, term_values=None, report_type=None, submission_id=None, que
 
     try:
         # Upload the file
-        remote_filepath = os.path.join(remote_upload_dir, output_filename)
+        remote_filepath = os.path.join(REMOTE_UPLOAD_DIR, os.path.basename(local_filepath))
         file_manager.upload_file(local_filepath, remote_filepath)
         print(f"Uploaded file '{local_filepath}' to '{remote_filepath}' successfully.")
     except Exception as e:
@@ -139,18 +135,12 @@ def main(query_type, term_values=None, report_type=None, submission_id=None, que
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Upload pipeline script for NSC student tracker.")
-    parser.add_argument('query_type', choices=['from_script', 'from_file'], help="Specify whether to use 'from_script' or 'from_file' for the query.")
-    parser.add_argument('--term_values', nargs='+', help="List of term values. Required if query_type is 'from_script'.")
-    parser.add_argument('--report_type', choices=['CO', 'DA', 'PA', 'SE'], help="Report type: 'CO', 'DA', 'PA', or 'SE'.")
-    parser.add_argument('--submission_id', help="Submission ID. Required if query_type is 'from_script'.")
-    parser.add_argument('--query_file_path', help="Path to the SQL query file. Required if query_type is 'from_file'.")
+    parser.add_argument("sql_file", help="The name of the SQL file located in the query folder (e.g., us_code.sql).")
+    parser.add_argument("report_type", choices=['CO', 'DA', 'PA', 'SE'], help="Report type: 'CO', 'DA', 'PA', or 'SE'.")
 
     args = parser.parse_args()
 
     main(
-        query_type=args.query_type,
-        term_values=args.term_values,
+        sql_file=args.sql_file,
         report_type=args.report_type,
-        submission_id=args.submission_id,
-        query_file_path=args.query_file_path
     )
