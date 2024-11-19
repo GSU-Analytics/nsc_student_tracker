@@ -5,7 +5,6 @@ import paramiko
 import pandas as pd
 from datetime import datetime
 
-
 class FileManager:
     """
     Handles file naming conventions, saving data to files, and SFTP operations for NSC StudentTracker requests.
@@ -16,7 +15,44 @@ class FileManager:
         Initializes the FileManager.
         """
 
-    def generate_file_name(self, ftp_account, submission_id, search_option):
+    def validate_query_path(self, sql_file, query_dir):
+        """
+        Validates the existence of the SQL file in the specified directory.
+
+        Parameters:
+        - sql_file: str, the name of the SQL file.
+        - query_dir: str, the directory where SQL files are located.
+
+        Returns:
+        - str: Full path to the SQL file if it exists.
+
+        Raises:
+        - FileNotFoundError: If the SQL file does not exist.
+        """
+        query_path = os.path.join(query_dir, sql_file)
+        if not os.path.exists(query_path):
+            raise FileNotFoundError(f"The specified SQL file '{sql_file}' does not exist in the {query_dir} directory.")
+        return query_path
+
+    def generate_output_filepath(self, sql_file, ftp_account, report_type, upload_dir):
+        """
+        Generates the output file path based on the SQL file name, FTP account, and report type.
+
+        Parameters:
+        - sql_file: str, the name of the SQL file.
+        - ftp_account: str, the FTP account identifier.
+        - report_type: str, the report type.
+        - upload_dir: str, the directory where the file should be saved.
+
+        Returns:
+        - str: Full path to the output file.
+        """
+        query_file_name = os.path.splitext(sql_file)[0]  # Remove extension
+        output_file_base_name = self.generate_file_name(ftp_account, query_file_name, report_type)
+        output_filename = f"{output_file_base_name}.txt"
+        return os.path.join(upload_dir, output_filename)
+
+    def generate_file_name(self, ftp_account, query_file_name, search_option):
         """
         Generates a file name following the StudentTracker naming conventions.
 
@@ -27,7 +63,7 @@ class FileManager:
         date_time_str = datetime.now().strftime('%m%d%Y%H%M%S')
 
         # Format the file name using the provided parameters
-        file_name = f"{ftp_account}_{submission_id}_{search_option}_{date_time_str}.txt"
+        file_name = f"{ftp_account}_{query_file_name}_{search_option}_{date_time_str}.txt"
 
         return file_name
 
