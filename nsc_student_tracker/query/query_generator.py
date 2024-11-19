@@ -32,6 +32,25 @@ class NSCQueryGenerator:
         with open(file_path, 'r') as f:
             query = f.read().strip()
         return query[:-1] if query.endswith(";") else query
+    
+    def validate_base_query(self, query_result):
+        """
+        Validates that the base query result is a list of seven-digit student numbers (PIDM).
+
+        Parameters:
+        - query_result: list, the result of executing the base query.
+
+        Returns:
+        - bool: True if the query result is valid, otherwise raises a ValueError.
+
+        Raises:
+        - ValueError: If the query result is invalid.
+        """
+        if not isinstance(query_result, list):
+            raise ValueError("Base query result must be a list of student numbers (PIDM).")
+        if not all(isinstance(pidm, int) and 1000000 <= pidm <= 9999999 for pidm in query_result):
+            raise ValueError("Base query result must contain only 7-digit integer PIDM values.")
+        return True
 
     def generate_general_sql_query(self, base_query):
         """

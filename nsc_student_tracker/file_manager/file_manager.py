@@ -49,8 +49,12 @@ class FileManager:
         """
         query_file_name = os.path.splitext(sql_file)[0]  # Remove extension
         output_file_base_name = self.generate_file_name(ftp_account, query_file_name, report_type)
-        output_filename = f"{output_file_base_name}.txt"
-        return os.path.join(upload_dir, output_filename)
+
+        # Ensure filename ends with ".txt"
+        if not output_file_base_name.endswith(".txt"):
+            output_file_base_name += ".txt"
+
+        return os.path.join(upload_dir, output_file_base_name)
 
     def generate_file_name(self, ftp_account, query_file_name, search_option):
         """
