@@ -10,22 +10,25 @@ Functionality:
 - Reports the result of the validation, including any errors found.
 
 Usage:
-1. Ensure that the file to be validated is present in the uploads directory.
+1. Ensure that the file to be validated is present in the uploads directory or the specified folder.
 2. Run the script, and it will validate the specified file.
 
 Example:
-To validate a file named 'upload_sample.txt' in the uploads directory, set the 'filename'
-variable to the correct file name and run the script.
+python validate_upload_file.py --file-name upload_sample.txt --upload-dir ./uploads
 """
 
 import os
+import argparse
 from nsc_student_tracker import Validator
 
-def main():
-    # Define the upload directory and file name to validate
-    upload_dir = "./uploads"
-    filename = "upload_sample_invalid.txt"  # Replace with your file name
-    filepath = os.path.join(upload_dir, filename)
+def main(file_name, upload_dir):
+    # Construct the full file path
+    filepath = os.path.join(upload_dir, file_name)
+
+    # Check if the file exists
+    if not os.path.isfile(filepath):
+        print(f"Error: File '{filepath}' does not exist.")
+        return
 
     # Initialize the validator
     validator = Validator()
@@ -44,4 +47,19 @@ def main():
             print(f"- {error}")
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Validate an NSC data file in the specified uploads directory.")
+    parser.add_argument(
+        "--file-name",
+        type=str,
+        required=True,
+        help="The name of the file to validate in the uploads directory."
+    )
+    parser.add_argument(
+        "--upload-dir",
+        type=str,
+        default="./uploads",
+        help="The directory containing the file to validate. Default is './uploads'."
+    )
+    args = parser.parse_args()
+
+    main(args.file_name, args.upload_dir)

@@ -220,32 +220,48 @@ class NSCDataProcessor:
         """
         return df[(df['Grad'] == 'N') & (df['Found'] == 'Y')].copy()
 
-    def export_to_csv(self, df, df_grads, df_enrollment, output_directory):
+    def export_to_csv(self, df, df_grads, df_enrollment, output_directory, base_name):
         """
-        Exports the data frames to separate CSV files in the specified directory.
+        Exports the data frames to separate CSV files in the specified directory with descriptive names.
         
         Args:
             df (DataFrame): The complete cleaned DataFrame.
             df_grads (DataFrame): The filtered graduates DataFrame.
             df_enrollment (DataFrame): The filtered enrollment DataFrame.
             output_directory (str): Path to the output directory.
+            base_name (str): The base name of the input file (without extension).
         """
         os.makedirs(output_directory, exist_ok=True)
         
-        df.to_csv(os.path.join(output_directory, 'all_data.csv'), index=False)
-        df_grads.to_csv(os.path.join(output_directory, 'graduates.csv'), index=False)
-        df_enrollment.to_csv(os.path.join(output_directory, 'enrollment.csv'), index=False)
+        # Generate descriptive file names
+        all_data_filename = f"{base_name}_all_data.csv"
+        grads_filename = f"{base_name}_graduates.csv"
+        enrollment_filename = f"{base_name}_enrollment.csv"
+        
+        # Save data frames to CSV
+        df.to_csv(os.path.join(output_directory, all_data_filename), index=False)
+        df_grads.to_csv(os.path.join(output_directory, grads_filename), index=False)
+        df_enrollment.to_csv(os.path.join(output_directory, enrollment_filename), index=False)
 
-    def export_to_excel(self, df, df_grads, df_enrollment, output_filepath):
+
+    def export_to_excel(self, df, df_grads, df_enrollment, output_directory, base_name):
         """
-        Exports the data frames to an Excel workbook with separate sheets.
+        Exports the data frames to an Excel workbook with separate sheets and a descriptive name.
         
         Args:
             df (DataFrame): The complete cleaned DataFrame.
             df_grads (DataFrame): The filtered graduates DataFrame.
             df_enrollment (DataFrame): The filtered enrollment DataFrame.
-            output_filepath (str): Path to the output Excel file.
+            output_directory (str): Path to the output directory.
+            base_name (str): The base name of the input file (without extension).
         """
+        os.makedirs(output_directory, exist_ok=True)
+        
+        # Generate descriptive Excel file name
+        excel_filename = f"{base_name}_cleaned_data.xlsx"
+        output_filepath = os.path.join(output_directory, excel_filename)
+        
+        # Save data frames to Excel with separate sheets
         with pd.ExcelWriter(output_filepath, engine='xlsxwriter') as writer:
             df.to_excel(writer, sheet_name='All Data', index=False)
             df_grads.to_excel(writer, sheet_name='Graduates', index=False)
@@ -258,9 +274,11 @@ class NSCDataProcessor:
         
         Args:
             input_filepath (str): Path to the input CSV file.
-            output_path (str): Path to the output directory (for CSV) or file (for Excel).
+            output_path (str): Path to the output directory.
             output_format (str): Format for saving the output, either 'csv' or 'excel'.
         """
+        # Extract base name from the input file
+        base_name = os.path.splitext(os.path.basename(input_filepath))[0]
         
         # Load and clean data
         df = self.load_and_clean_data(input_filepath)
@@ -285,8 +303,8 @@ class NSCDataProcessor:
 
         # Export to CSV or Excel based on the format specified
         if output_format.lower() == 'csv':
-            self.export_to_csv(df, df_grads, df_enrollment, output_path)
+            self.export_to_csv(df, df_grads, df_enrollment, output_path, base_name)
         elif output_format.lower() == 'excel':
-            self.export_to_excel(df, df_grads, df_enrollment, output_path)
+            self.export_to_excel(df, df_grads, df_enrollment, output_path, base_name)
         else:
             raise ValueError("Invalid output format. Please specify 'csv' or 'excel'.")

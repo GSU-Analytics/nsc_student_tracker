@@ -1,5 +1,6 @@
+# download_remote_file.py
+
 """
-download_remote_file.py
 
 This script demonstrates how to use the FileManager class from the nsc_student_tracker package
 to download a specific file from a remote SFTP server.
@@ -11,18 +12,17 @@ Functionality:
 
 Usage:
 1. Ensure you have the correct SFTP server details and the file exists in the remote directory.
-2. Run the script, and it will download the file to the specified local directory.
+2. Run the script with the --file-name argument to specify the file to download.
 
 Example:
-To download a file named 'remote_sample.csv' from the SFTP server, specify the correct remote and local paths,
-and run the script.
-
+python download_remote_file.py --file-name remote_sample.csv
 """
 
 import os
+import argparse
 from nsc_student_tracker import FileManager
 
-def main():
+def main(file_name):
     # SFTP connection details
     hostname = 'ftps.nslc.org'
     port = 22
@@ -32,7 +32,6 @@ def main():
     # Remote and local file paths
     remote_dir = '/Home/001574st/receive'
     local_dir = './downloads'
-    specific_file = 'remote_sample.csv'  # Replace with the actual file name you want to download
 
     # Initialize the FileManager and create the SFTP client
     file_manager = FileManager()
@@ -44,9 +43,9 @@ def main():
         return
 
     try:
-        # Download the specific file
-        print(f"Downloading file '{specific_file}' from the remote directory '{remote_dir}'...")
-        file_manager.download_named_files(remote_dir, local_dir, filenames=[specific_file])
+        # Download the specified file
+        print(f"Downloading file '{file_name}' from the remote directory '{remote_dir}'...")
+        file_manager.download_named_files(remote_dir, local_dir, filenames=[file_name])
         print(f"File downloaded successfully to '{local_dir}'.")
     except Exception as e:
         print(f"An error occurred during file download: {str(e)}")
@@ -55,4 +54,12 @@ def main():
         file_manager.close_sftp_connection()
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Download a specific file from an SFTP server.")
+    parser.add_argument(
+        "--file-name",
+        type=str,
+        required=True,
+        help="The name of the file to download from the SFTP server."
+    )
+    args = parser.parse_args()
+    main(args.file_name)
