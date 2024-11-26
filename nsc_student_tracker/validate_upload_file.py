@@ -1,6 +1,6 @@
-"""
-validate_upload_file.py
+# validate_upload_file.py
 
+"""
 This script demonstrates how to use the Validator class from the nsc_student_tracker package
 to validate an NSC data file in the uploads directory.
 
