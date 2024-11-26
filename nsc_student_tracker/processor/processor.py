@@ -4,7 +4,7 @@ import os
 import re
 import numpy as np
 import pandas as pd
-from datetime import datetime
+from importlib.resources import files
 from nsc_student_tracker.mappings.cleaner_mappings import (
     column_mappings,
     enroll_stat_recode,
@@ -12,13 +12,15 @@ from nsc_student_tracker.mappings.cleaner_mappings import (
     term_ranges,
 )
 
-class NSCDataProcessor:
+class NSCDataProcessor():
     """
     Processes NSC data for analysis and reporting.
     """
 
-    # Path to the STEM list CSV file
-    STEM_LIST_FILEPATH = "nsc_student_tracker/mappings/STEMList2022.csv"
+    def __init__(self):
+            # Dynamically resolve the path to STEMList2022.csv
+            self.STEM_LIST_FILEPATH = str(files("nsc_student_tracker.mappings").joinpath("STEMList2022.csv"))
+
 
     def load_and_clean_data(self, filepath):
         """
