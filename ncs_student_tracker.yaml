@@ -5,7 +5,7 @@ name: nsc_student_tracker
 channels:
   - defaults
 dependencies:
-  - python
+  - python=3.10
   - pip
   - pip:
       - git+https://github.com/GSU-Analytics/light_conn.git
