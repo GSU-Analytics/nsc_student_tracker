@@ -24,14 +24,16 @@ Functionality:
 Usage:
 Ensure you have the correct configurations for the Oracle database and SFTP server before running the script.
 
-Args:
-    sql_file (str): The name of the SQL file located in the query folder (e.g., us_code.sql).
-    report_type (str): Report type, either 'CO', 'DA', 'PA', or 'SE'.
-
 Examples:
-    Running the script with a provided SQL file:
+    Basic usage:
+        python upload_pipeline.py --sql-file us_code.sql --report-type PA
 
-        $ python upload_pipeline.py us_code.sql PA
+    Custom directories and SFTP details:
+        python upload_pipeline.py --sql-file us_code.sql --report-type PA \
+            --query-dir ./custom_queries --upload-dir ./custom_uploads \
+            --remote-dir /custom/remote --hostname custom-sftp.com \
+            --port 2022 --username custom_user --private-key-path /custom/keys/private_key.pem
+
 
 Returns:
     None
@@ -39,52 +41,42 @@ Returns:
 Raises:
     ValueError: If the base query result is invalid or required arguments are missing.
     Exception: If the file fails validation or an error occurs during upload.
-
-Requirements:
-    - Python 3.6 or later.
-    - `lightoracle` and `nsc_student_tracker` packages installed.
-    - Proper configurations for connecting to the Oracle database.
-    - Valid SFTP credentials and key for uploading files.
-
 """
-
 
 import os
 import argparse
-from datetime import datetime, timedelta
+from datetime import datetime
 from lightoracle import LightOracleConnection
 from nsc_student_tracker import DataCleaner, FileManager, NSCQueryGenerator, Validator
 import config as config
 
-# Constants for paths
-LOCAL_UPLOAD_DIR = "./uploads"
-LOCAL_QUERY_DIR = "./query_files"
-REMOTE_UPLOAD_DIR = '/Home/001574st/'
 
-def main(sql_file, report_type):
-    # Upload file details
-    ftp_account = "001574ST"
+def main(
+    sql_file,
+    report_type,
+    query_dir,
+    upload_dir,
+    remote_dir,
+    hostname,
+    port,
+    username,
+    private_key_path,
+):
     today_date = datetime.today().strftime('%Y%m%d')
-    search_begin_date = today_date #(datetime.today() - timedelta(days=60)).strftime('%Y%m%d')
-
-    # SFTP connection details
-    hostname = 'ftps.nslc.org'
-    port = 22
-    username = '001574st'
-    private_key_path = "./keys/001574st_nsc_rsa"
+    search_begin_date = today_date  # Adjust as needed
 
     # Initialize components
     file_manager = FileManager()
 
     # Validate SQL Query Path and Generate Output Filepath
-    query_path = file_manager.validate_query_path(sql_file, LOCAL_QUERY_DIR)
-    local_filepath = file_manager.generate_output_filepath(sql_file, ftp_account, report_type, LOCAL_UPLOAD_DIR)
+    query_path = file_manager.validate_query_path(sql_file, query_dir)
+    local_filepath = file_manager.generate_output_filepath(sql_file, username, report_type, upload_dir)
 
     # SQL Query Generation
     query_generator = NSCQueryGenerator(today_date, report_type, search_begin_date)
     base_query = query_generator.read_sql_query(query_path)
 
-    # Validate the base query 
+    # Validate the base query
     oracle_conn = LightOracleConnection(config.user, config.dsn, config.lib_dir)
     base_query_df = oracle_conn.execute_query(base_query)
     base_query_values = base_query_df.iloc[:, 0].tolist()
@@ -101,7 +93,7 @@ def main(sql_file, report_type):
     print(f"Data cleaned. {len(df) - len(df_cleaned)} rows removed during cleaning.")
 
     # Save the cleaned DataFrame as a .txt file
-    file_manager.save_to_tab_separated_file(df_cleaned, today_date, LOCAL_UPLOAD_DIR, os.path.basename(local_filepath), report_type)
+    file_manager.save_to_tab_separated_file(df_cleaned, today_date, upload_dir, os.path.basename(local_filepath), report_type)
     print(f"Cleaned data saved to '{local_filepath}'.")
 
     # Validate the file
@@ -124,7 +116,7 @@ def main(sql_file, report_type):
 
     try:
         # Upload the file
-        remote_filepath = os.path.join(REMOTE_UPLOAD_DIR, os.path.basename(local_filepath))
+        remote_filepath = os.path.join(remote_dir, os.path.basename(local_filepath))
         file_manager.upload_file(local_filepath, remote_filepath)
         print(f"Uploaded file '{local_filepath}' to '{remote_filepath}' successfully.")
     except Exception as e:
@@ -133,14 +125,74 @@ def main(sql_file, report_type):
         # Close the SFTP connection
         file_manager.close_sftp_connection()
 
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Upload pipeline script for NSC student tracker.")
-    parser.add_argument("sql_file", help="The name of the SQL file located in the query folder (e.g., us_code.sql).")
-    parser.add_argument("report_type", choices=['CO', 'DA', 'PA', 'SE'], help="Report type: 'CO', 'DA', 'PA', or 'SE'.")
-
+    parser.add_argument(
+        "--sql-file",
+        type=str,
+        required=True,
+        help="The name of the SQL file located in the query folder (e.g., us_code.sql)."
+    )
+    parser.add_argument(
+        "--report-type",
+        type=str,
+        choices=['CO', 'DA', 'PA', 'SE'],
+        required=True,
+        help="Report type: 'CO', 'DA', 'PA', or 'SE'."
+    )
+    parser.add_argument(
+        "--query-dir",
+        type=str,
+        default="./query_files",
+        help="The directory containing the SQL query files. Default is './query_files'."
+    )
+    parser.add_argument(
+        "--upload-dir",
+        type=str,
+        default="./uploads",
+        help="The directory where the cleaned files will be saved and validated before upload. Default is './uploads'."
+    )
+    parser.add_argument(
+        "--remote-dir",
+        type=str,
+        default="/Home/001574st/",
+        help="The remote SFTP directory where files will be uploaded. Default is '/Home/001574st/'."
+    )
+    parser.add_argument(
+        "--hostname",
+        type=str,
+        default="ftps.nslc.org",
+        help="The hostname of the SFTP server. Default is 'ftps.nslc.org'."
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=22,
+        help="The port for connecting to the SFTP server. Default is 22."
+    )
+    parser.add_argument(
+        "--username",
+        type=str,
+        default="001574st",
+        help="The username for SFTP authentication. Default is '001574st'."
+    )
+    parser.add_argument(
+        "--private-key-path",
+        type=str,
+        default="./keys/001574st_nsc_rsa",
+        help="The path to the private key for SFTP authentication. Default is './keys/001574st_nsc_rsa'."
+    )
     args = parser.parse_args()
 
     main(
         sql_file=args.sql_file,
         report_type=args.report_type,
+        query_dir=args.query_dir,
+        upload_dir=args.upload_dir,
+        remote_dir=args.remote_dir,
+        hostname=args.hostname,
+        port=args.port,
+        username=args.username,
+        private_key_path=args.private_key_path,
     )
