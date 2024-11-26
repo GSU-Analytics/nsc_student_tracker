@@ -1,7 +1,7 @@
 # conda env create -f ncs_student_tracker.yaml
 # conda activate ncs_student_tracker
 
-name: ncs_student_tracker
+name: nsc_student_tracker
 channels:
   - defaults
 dependencies:
