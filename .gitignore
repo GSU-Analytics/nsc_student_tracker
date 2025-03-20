@@ -9,6 +9,7 @@ __pycache__/
 .pytest_cache/
 001574st_nsc_rsa
 001574st_nsc_rsa.pub
+read_pyfiles.py
 !upload_sample_invalid.txt
 !upload_sample_valid.txt
 !STEMList2022.csv
