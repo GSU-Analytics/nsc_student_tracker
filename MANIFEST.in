@@ -19,9 +19,13 @@ global-exclude *.pyc
 global-exclude __pycache__/
 global-exclude .pytest_cache/
 
-# Include specific config example file and YAML configuration
+# Include specific scripts and configuration files
 include nsc_student_tracker/config_example.py
-include nsc_student_tracker/ncs_student_tracker.yaml
+include nsc_student_tracker/download_remote_file.py
+include nsc_student_tracker/process_downloaded_files.py
+include nsc_student_tracker/upload_pipeline.py
+include nsc_student_tracker/validate_upload_file.py
+include nsc_student_tracker/download_pipeline.py
 
 # Include README and any documentation files
 include README.md

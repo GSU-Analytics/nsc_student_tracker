@@ -95,11 +95,11 @@ The following files and folders will be copied to the destination:
 - **`uploads/`**: Contains sample text files for testing the validation process.
 - **`keys/`**: Placeholder folder for your RSA key for SFTP operations.
 - **`config_example.py`**: Example configuration file to be updated with your settings.
-- **`ncs_student_tracker.yaml`**: Conda environment file for setting up the package.
 - **`download_remote_file.py`**: Script to download files from the remote SFTP server.
 - **`upload_pipeline.py`**: Script to run the upload process.
 - **`process_downloaded_files.py`**: Script to process downloaded files.
 - **`validate_upload_file.py`**: Script to validate upload files before transferring to the SFTP server.
+- **`download_pipeline.py`**: Script that combines downloading and processing in one operation for a streamlined workflow.
 
 ## Configuration
 
@@ -144,12 +144,36 @@ There are a few example scripts in the `examples/` folder that demonstrate how t
 4. **`end_to_end_process.py`**  
    A complete end-to-end process that runs an SQL query, cleans the data, saves it as a text file, validates the file, and uploads it to the SFTP server.
 
+5. **`download_pipeline.py`**  
+   Combines the functionality of downloading and processing in a single operation. This script:
+   - Connects to the NSC SFTP server
+   - Downloads a specified file
+   - Automatically processes the file using NSCDataProcessor
+   - Outputs cleaned data in Excel or CSV format
+   - Provides a streamlined workflow for regular data processing
+
+### Using the Download Pipeline
+
+To use the combined download pipeline, run:
+
+```bash
+python download_pipeline.py --file-name remote_sample.csv
+```
+
+This will download the file from the SFTP server and process it in one operation. Additional options include:
+
+```bash
+python download_pipeline.py --file-name remote_sample.csv --output-format csv --cleaned-files-dir ./my_cleaned_files
+```
+
+Run `python download_pipeline.py --help` for all available options.
+
 ### Sample Data
 
 There are sample data files provided in the following directories for testing purposes:
 
 - **`cleaned_files/`**: Contains the cleaned Excel output (`download_sample_clean.xlsx`).
-- **`downloads/`**: Contains a sample input CSV file (`download_sample.csv`) which you can use to test the package’s functionality.
+- **`downloads/`**: Contains a sample input CSV file (`download_sample.csv`) which you can use to test the package's functionality.
 - **`uploads/`**: Contains sample text files (`upload_sample_invalid.txt`, `upload_sample_valid.txt`) for testing the validation process.
 
 ### Running a Demo Script

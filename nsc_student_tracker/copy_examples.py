@@ -39,6 +39,9 @@ def copy_examples_to(destination_dir=None):
 
     # Path to validate_upload_file.py
     validate_upload_file = package_dir / 'validate_upload_file.py'
+    
+    # Path to download_pipeline.py (new combined script)
+    download_pipeline = package_dir / 'download_pipeline.py'
 
     # Set destination directory
     if destination_dir is None:
@@ -99,6 +102,12 @@ def copy_examples_to(destination_dir=None):
         print(f"Copied 'validate_upload_file.py' to '{destination_dir}'")
     else:
         print(f"'validate_upload_file.py' not found!")
+        
+    if download_pipeline.exists():
+        shutil.copy(download_pipeline, destination_dir)
+        print(f"Copied 'download_pipeline.py' to '{destination_dir}'")
+    else:
+        print(f"'download_pipeline.py' not found!")
 
 if __name__ == "__main__":
     copy_examples_to()
