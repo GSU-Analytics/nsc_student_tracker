@@ -29,7 +29,7 @@ setup(
         "openpyxl>=3.0.5",
         "paramiko>=2.7.2",
         "pytest>=6.2.1",
-        "xlsxwriter>='3.1.1",
+        "xlsxwriter>=3.1.1",
         "lightoracle @ git+https://github.com/GSU-Analytics/light_conn.git#egg=lightoracle",
     ],
     package_data={
