@@ -23,7 +23,7 @@ dependencies:
   - python=3.10
   - pip
   - pip:
-    - git+https://github.com/GSU-Analytics/nsc_student_tracker.git@dev-0-1-5
+    - git+https://github.com/GSU-Analytics/nsc_student_tracker.git
 ```
 
 Then run these commands:
