@@ -10,31 +10,62 @@
 
 Follow these steps to set up your local environment using Conda and install the package remotely from GitHub.
 
-#### 1. Set Up a Conda Environment
+### Option 1: Using the YAML file
 
-First, create and activate a Conda environment to isolate the dependencies of this project from your system's global environment.
+Create a file named `nsc_student_tracker.yaml` with the following content:
 
-1. **Create a Conda environment**:
-   
-   Open your terminal or command prompt and run the following command to create a new environment with Python 3.10:
+```yaml
+name: nsc_student_tracker
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+    - git+https://github.com/GSU-Analytics/nsc_student_tracker.git@dev-0-1-5
+```
 
+Then run these commands:
+
+1. Create the Conda environment from the YAML file:
+   ```bash
+   conda env create -f nsc_student_tracker.yaml
+   ```
+
+2. Activate the environment:
+   ```bash
+   conda activate nsc_student_tracker
+   ```
+
+3. Ensure pip is up-to-date:
+   ```bash
+   pip install --upgrade pip
+   ```
+
+4. Verify the installation:
+   ```bash
+   python -c "import nsc_student_tracker; print('Package installed successfully')"
+   ```
+
+### Option 2: Manual Installation
+
+1. Create a new Conda environment with Python 3.10:
    ```bash
    conda create -n nsc_student_tracker python=3.10
    ```
 
-   This command will create a new environment named `nsc_student_tracker` with Python version 3.10.
-
-2. **Activate the Conda environment**:
-
-   After creating the environment, activate it:
-
-   ```cmd
+2. Activate the environment:
+   ```bash
    conda activate nsc_student_tracker
    ```
 
-   Once the environment is activated, you will see the environment name (`nsc_student_tracker`) in your terminal prompt.
+3. Ensure pip is up-to-date:
+   ```bash
+   pip install --upgrade pip
+   ```
 
-#### 2. Install the Package from GitHub
+### Option 3. Install the Package from GitHub
 
 Now that you have set up your local environment, you can install the `nsc_student_tracker` package from the GitHub repository using `pip`.
 
@@ -57,6 +88,14 @@ Now that you have set up your local environment, you can install the `nsc_studen
    ```
 
    You should see `nsc_student_tracker` in the list of installed packages.
+
+3. **Update the Package**:
+
+   To update the package to the latest version from the GitHub repository, run:
+   
+   ```bash
+   pip install --upgrade git+https://github.com/GSU-Analytics/nsc_student_tracker.git
+   ```
 
 ## Local Installation
 
