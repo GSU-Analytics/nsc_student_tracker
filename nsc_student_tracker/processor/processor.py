@@ -21,13 +21,32 @@ class NSCDataProcessor():
             # Dynamically resolve the path to STEMList2022.csv
             self.STEM_LIST_FILEPATH = str(files("nsc_student_tracker.mappings").joinpath("STEMList2022.csv"))
 
+    @staticmethod
+    def clean_cip_code(x):
+        """
+        Cleans CIP code values by converting them to integers.
+        
+        Parameters:
+        - x: The value to clean (can be float, int, or string)
+        
+        Returns:
+        - str: A string representation of the integer value, or empty string for invalid/empty values
+        """
+        if pd.notnull(x) and x not in (0, '0', ''):
+            try:
+                # Convert to float first to handle decimal values, then to int to remove decimal part
+                return str(int(float(x)))
+            except (ValueError, TypeError):
+                return ''
+        return ''
+
 
     def load_and_clean_data(self, filepath):
         """
         Load the CSV file and perform basic cleaning.
         - Convert date columns to proper datetime format.
         - Handle missing values.
-        - Convert CIP code columns to strings.
+        - Convert CIP code columns to strings without decimals.
         """
         # Load the CSV file
         df = pd.read_csv(filepath, dtype={'Requester Return Field': str}, low_memory=False)
@@ -47,9 +66,10 @@ class NSCDataProcessor():
         # Handle missing numeric values
         df.loc[:, df.select_dtypes(include=['float64', 'int64']).columns] = df.select_dtypes(include=['float64', 'int64']).fillna(0)
 
-        # Clean CIP code columns to ensure they are numeric, then convert to string
-        df['Enrollment CIP 1'] = pd.to_numeric(df['Enrollment CIP 1'], errors='coerce').fillna(0).astype('Int64').astype(str).replace('<NA>', '')
-        df['Degree CIP 1'] = pd.to_numeric(df['Degree CIP 1'], errors='coerce').fillna(0).astype('Int64').astype(str).replace('<NA>', '')
+        # Apply CIP code cleaning to all relevant columns
+        cip_columns = [col for col in df.columns if 'CIP' in col]
+        for col in cip_columns:
+            df[col] = df[col].apply(self.clean_cip_code)
 
         return df
 
