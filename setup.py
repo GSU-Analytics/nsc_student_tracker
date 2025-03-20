@@ -8,7 +8,7 @@ with open("README.md", "r", encoding="utf-8") as fh:
 
 setup(
     name="nsc_student_tracker",
-    version="0.1.4",
+    version="0.1.5",
     author="Isaac Kerson",
     author_email="ikerson@gsu.edu",
     description="A package for processing NSC Student Tracker data and managing SFTP operations.",
@@ -29,6 +29,7 @@ setup(
         "openpyxl>=3.0.5",
         "paramiko>=2.7.2",
         "pytest>=6.2.1",
+        "xlsxwriter>='3.1.1",
         "lightoracle @ git+https://github.com/GSU-Analytics/light_conn.git#egg=lightoracle",
     ],
     package_data={
