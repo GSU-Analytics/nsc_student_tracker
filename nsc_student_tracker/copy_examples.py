@@ -22,8 +22,8 @@ def copy_examples_to(destination_dir=None):
         package_dir / 'keys'
     ]
     
-    # Path to the config_example.py file inside nsc_student_tracker
-    config_file = package_dir / 'config_example.py'
+    # Path to the .env.example file inside nsc_student_tracker
+    config_file = package_dir / '.env.example'
 
     # Path to dowload_remote_file.py
     download_remote_file = package_dir / 'download_remote_file.py'
@@ -58,12 +58,12 @@ def copy_examples_to(destination_dir=None):
         else:
             print(f"Directory '{example_dir}' not found!")
 
-    # Copy config_example.py
+    # Copy .env.example
     if config_file.exists():
         shutil.copy(config_file, destination_dir)
-        print(f"Copied 'config_example.py' to '{destination_dir}'")
+        print(f"Copied '.env.example' to '{destination_dir}'")
     else:
-        print(f"'config_example.py' not found!")
+        print(f"'.env.example' not found!")
 
     # Copy download_remote_file.py
     if download_remote_file.exists():

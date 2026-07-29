@@ -1,237 +1,150 @@
 # NSC Student Tracker
 
-**NSC Student Tracker** is a Python package designed for processing data from the **National Student Clearinghouse (NSC)** Student Tracker reports. It includes tools for:
-- Querying an Oracle database.
-- Cleaning and processing the returned data.
+**NSC Student Tracker** is a Python package for processing data from the **National Student Clearinghouse (NSC)** Student Tracker service. It includes tools for:
+- Querying an Oracle database to build a StudentTracker request file.
+- Cleaning and processing NSC report data.
 - Saving and validating files in NSC-required formats.
-- Handling secure file transfers with an SFTP server.
+- Handling secure file transfers with NSC's SFTP server.
 
-## Remote Installation
+## Setup
 
-Follow these steps to set up your local environment using Conda and install the package remotely from GitHub.
+This is the recommended way to get running: clone the repo, install it in editable mode, and configure it in place.
 
-### Option 1: Using the YAML file
+### 1. Clone the repo
 
-Create a file named `nsc_student_tracker.yaml` with the following content:
-
-```yaml
-name: nsc_student_tracker
-channels:
-  - conda-forge
-  - defaults
-dependencies:
-  - python=3.10
-  - pip
-  - pip:
-    - git+https://github.com/GSU-Analytics/nsc_student_tracker.git
+```bash
+git clone https://github.com/GSU-Analytics/nsc_student_tracker.git
+cd nsc_student_tracker
 ```
 
-Then run these commands:
+### 2. Create an environment and install the package
 
-1. Create the Conda environment from the YAML file:
-   ```bash
-   conda env create -f nsc_student_tracker.yaml
-   ```
-
-2. Activate the environment:
-   ```bash
-   conda activate nsc_student_tracker
-   ```
-
-3. Ensure pip is up-to-date:
-   ```bash
-   pip install --upgrade pip
-   ```
-
-4. Verify the installation:
-   ```bash
-   python -c "import nsc_student_tracker; print('Package installed successfully')"
-   ```
-
-### Option 2: Manual Installation
-
-1. Create a new Conda environment with Python 3.10:
-   ```bash
-   conda create -n nsc_student_tracker python=3.10
-   ```
-
-2. Activate the environment:
-   ```bash
-   conda activate nsc_student_tracker
-   ```
-
-3. Ensure pip is up-to-date:
-   ```bash
-   pip install --upgrade pip
-   ```
-
-### Option 3. Install the Package from GitHub
-
-Now that you have set up your local environment, you can install the `nsc_student_tracker` package from the GitHub repository using `pip`.
-
-1. **Install the package**:
-   
-   Run the following command to install the package directly from GitHub:
-
-   ```bash
-   pip install git+https://github.com/GSU-Analytics/nsc_student_tracker.git
-   ```
-
-   This command installs the latest version of the `nsc_student_tracker` package from the remote GitHub repository.
-
-2. **Verify the Installation**:
-
-   To verify that the package has been installed successfully, run:
-
-   ```bash
-   pip list
-   ```
-
-   You should see `nsc_student_tracker` in the list of installed packages.
-
-3. **Update the Package**:
-
-   To update the package to the latest version from the GitHub repository, run:
-   
-   ```bash
-   pip install --upgrade git+https://github.com/GSU-Analytics/nsc_student_tracker.git
-   ```
-
-## Local Installation
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/GSU-Analytics/nsc_student_tracker.git
-   cd nsc_student_tracker
-   ```
-
-2. Install the required dependencies using `pip`:
-   ```bash
-   pip install .
-   ```
-
-3. Alternatively, if using Conda, create a new environment:
-   ```bash
-   conda env create -f ncs_student_tracker.yaml
-   conda activate ncs_student_tracker
-   ```
-
-## Copying Example Files
-
-If you have installed the package via git, entering `nsc_copy_examples` via the command line, can be used to copy example files and folders to a specified directory. This is useful for setting up a working environment and seeing sample code.
-
-To use `nsc_copy_examples`, run the following command in your terminal or command prompt within the activated Conda environment:
-
-```cmd
-nsc_copy_examples
+```bash
+conda create -n nsc_student_tracker python=3.10
+conda activate nsc_student_tracker
+pip install -e .
 ```
 
-The following files and folders will be copied to the destination:
+`pip install -e .` installs `nsc_student_tracker` in "editable" mode — the scripts you run are the same files you just cloned, so there's no separate copy to keep in sync.
 
-- **`sample_queries`**: Contains example SQL queries for testing the database connection.
-- **`cleaned_files/`**: Contains cleaned Excel output files.
-- **`downloads/`**: Contains sample input CSV files for testing purposes.
-- **`uploads/`**: Contains sample text files for testing the validation process.
-- **`keys/`**: Placeholder folder for your RSA key for SFTP operations.
-- **`config_example.py`**: Example configuration file to be updated with your settings.
-- **`download_remote_file.py`**: Script to download files from the remote SFTP server.
-- **`upload_pipeline.py`**: Script to run the upload process.
-- **`process_downloaded_files.py`**: Script to process downloaded files.
-- **`validate_upload_file.py`**: Script to validate upload files before transferring to the SFTP server.
-- **`download_pipeline.py`**: Script that combines downloading and processing in one operation for a streamlined workflow.
+### 3. Configure your settings
 
-## Configuration
+All configuration and working files live in the `nsc_student_tracker/` package directory (the one containing `upload_pipeline.py`, `keys/`, `query_files/`, etc.):
 
-Before running any scripts, you need to configure the package with your specific settings:
+```bash
+cd nsc_student_tracker
+```
 
-1. **Place Your RSA Key**:  
-   You need to place your private RSA key file for SFTP operations in the `keys/` directory.
-   - The `keys/` directory contains a placeholder file (`.gitkeep`) but is otherwise empty.
-   - Place your private key (e.g., `001574st_nsc_rsa`) in this folder.
-   
-2. **Configure Database and SFTP Settings**:  
-   Update the configuration file `config_example.py` with your own credentials:
-   - Oracle Database connection settings.
-   
-   After updating, **rename the file to** `config.py`:
-   ```bash
-   mv config_example.py config.py
-   ```
+**a. Set up your `.env` file**
 
-   Your `config.py` file should look something like this:
-   ```python
-   user = "your_db_user"
-   dsn = "your_db_dsn"
-   lib_dir = "/path/to/your/oracle/libs"
-   ```
+```bash
+cp .env.example .env
+```
+
+Edit `.env` with your Oracle and NSC SFTP settings:
+
+```dotenv
+ORACLE_USER=your_db_user
+ORACLE_DSN=host:port/service_name
+ORACLE_LIB_DIR=C:\path\to\instantclient
+
+NSC_SFTP_HOST=ftps.nslc.org
+NSC_SFTP_PORT=22
+NSC_SFTP_USERNAME=your_nsc_school_code
+NSC_SFTP_PRIVATE_KEY_PATH=./keys/your_nsc_rsa_key
+NSC_SFTP_REMOTE_DIR=/Home/your_nsc_school_code/receive
+```
+
+`.env` is gitignored and never committed — it's the only place your credentials and school code live.
+
+**b. Drop in your RSA key**
+
+Place your NSC-issued private key in `keys/`:
+
+```
+keys/your_nsc_rsa_key
+```
+
+Make sure `NSC_SFTP_PRIVATE_KEY_PATH` in `.env` points to it.
+
+**c. Drop in your base query**
+
+The base query returns the population of students (as PIDM values) to include in your StudentTracker request. Add your SQL file to `query_files/` — see `query_files/sample_base_query.sql` for the expected shape:
+
+```sql
+SELECT k.pidm
+FROM edwprd.sdapplicants_ug a
+JOIN edwprd.edwkeys k ON a.whkey = k.whkey
+WHERE a.term = '202308';
+```
 
 ## Usage
 
-### Example Scripts
+Once configured, run the scripts directly from the `nsc_student_tracker/` package directory. Each supports `--help` for the full list of options.
 
-There are a few example scripts in the `examples/` folder that demonstrate how to use different features of the package:
+### Sending a request to NSC
 
-1. **`process_download_file.py`**  
-   Demonstrates how to process and clean an NSC data file and save the output as a cleaned Excel file.
-   
-2. **`validate_upload_file.py`**  
-   Shows how to validate a file in the `uploads` directory to ensure it's formatted correctly before uploading.
-
-3. **`download_remote_file.py`**  
-   Shows how to download a file from a remote SFTP server.
-
-4. **`end_to_end_process.py`**  
-   A complete end-to-end process that runs an SQL query, cleans the data, saves it as a text file, validates the file, and uploads it to the SFTP server.
-
-5. **`download_pipeline.py`**  
-   Combines the functionality of downloading and processing in a single operation. This script:
-   - Connects to the NSC SFTP server
-   - Downloads a specified file
-   - Automatically processes the file using NSCDataProcessor
-   - Outputs cleaned data in Excel or CSV format
-   - Provides a streamlined workflow for regular data processing
-
-### Using the Download Pipeline
-
-To use the combined download pipeline, run:
+**`upload_pipeline.py`** — runs the full send-side pipeline in one step: executes your base query, builds the StudentTracker request file, cleans and validates it, and uploads it over SFTP.
 
 ```bash
-python download_pipeline.py --file-name remote_sample.csv
+python upload_pipeline.py --sql-file sample_base_query.sql --report-type SE
 ```
 
-This will download the file from the SFTP server and process it in one operation. Additional options include:
+`--report-type` is one of `CO`, `DA`, `PA`, `SE`. SFTP settings default to your `.env` values but can be overridden per-run, e.g. `--remote-dir /custom/remote`.
+
+**`validate_upload_file.py`** — checks a request file for correct formatting without uploading it. Useful for a dry run:
 
 ```bash
-python download_pipeline.py --file-name remote_sample.csv --output-format csv --cleaned-files-dir ./my_cleaned_files
+python validate_upload_file.py --file-name upload_sample_valid.txt --upload-dir ./uploads
 ```
 
-Run `python download_pipeline.py --help` for all available options.
+### Receiving a report from NSC
 
-### Sample Data
-
-There are sample data files provided in the following directories for testing purposes:
-
-- **`cleaned_files/`**: Contains the cleaned Excel output (`download_sample_clean.xlsx`).
-- **`downloads/`**: Contains a sample input CSV file (`download_sample.csv`) which you can use to test the package's functionality.
-- **`uploads/`**: Contains sample text files (`upload_sample_invalid.txt`, `upload_sample_valid.txt`) for testing the validation process.
-
-### Running a Demo Script
-
-To run one of the example scripts, navigate to the `examples/` directory and run the desired script. For example:
+**`download_pipeline.py`** — downloads a report file from NSC over SFTP and cleans it into Excel/CSV in one step:
 
 ```bash
-cd examples
-python end_to_end_process.py
+python download_pipeline.py --file-name remote_file.csv --output-format excel
 ```
 
-Make sure the `config.py` file is properly set up, and the private RSA key is placed in the `keys/` directory before running the scripts.
+**`download_remote_file.py`** / **`process_downloaded_files.py`** — the same download-and-process steps run separately, if you want to inspect the raw file before cleaning it:
+
+```bash
+python download_remote_file.py --file-name remote_file.csv
+python process_downloaded_files.py --file-name remote_file.csv
+```
+
+### Trying it out without real credentials
+
+Before wiring up real Oracle/SFTP access, you can exercise the cleaning and validation logic against the synthetic sample data already in the repo:
+
+```bash
+python validate_upload_file.py --file-name upload_sample_valid.txt --upload-dir ./uploads
+python process_downloaded_files.py --file-name download_sample.csv
+```
+
+(`uploads/upload_sample_valid.txt`, `uploads/upload_sample_invalid.txt`, and `downloads/download_sample.csv` all contain fabricated data — no real students.)
 
 ## Testing
-
-To run tests, use `pytest`. Make sure you have the test data files in the `test_data/` folder and run:
 
 ```bash
 pytest
 ```
 
-The `test_data/` folder contains valid and invalid sample files that are used during testing.
+Tests use their own generated fixtures (`tests/conftest.py`) and don't depend on the sample data files above.
+
+## Alternate: using this as a dependency (no clone)
+
+If you want `nsc_student_tracker` as a library in another project rather than working in a clone of this repo, install it from GitHub:
+
+```bash
+pip install git+https://github.com/GSU-Analytics/nsc_student_tracker.git
+```
+
+Then, from the directory where you want to work, scaffold it with the same scripts, sample data, and `.env.example`/`keys/`/`query_files/` folders described above:
+
+```bash
+mkdir my_nsc_workdir && cd my_nsc_workdir
+nsc_copy_examples
+```
+
+Configuration works the same way from there — drop in your `.env`, RSA key, and base query as described in [Setup](#setup).

@@ -22,7 +22,8 @@ Functionality:
 9. Uploads the file to a remote SFTP server using `FileManager`.
 
 Usage:
-Ensure you have the correct configurations for the Oracle database and SFTP server before running the script.
+Ensure you have a `.env` file (see `.env.example`) in this directory with your Oracle database
+and SFTP server settings before running the script.
 
 Examples:
     Basic usage:
@@ -46,9 +47,11 @@ Raises:
 import os
 import argparse
 from datetime import datetime
+from dotenv import load_dotenv
 from lightoracle import LightOracleConnection
 from nsc_student_tracker import DataCleaner, FileManager, NSCQueryGenerator, Validator
-import config as config
+
+load_dotenv()
 
 
 def main(
@@ -77,7 +80,10 @@ def main(
     base_query = query_generator.read_sql_query(query_path)
 
     # Validate the base query
-    oracle_conn = LightOracleConnection(config.user, config.dsn, config.lib_dir)
+    oracle_user = os.environ["ORACLE_USER"]
+    oracle_dsn = os.environ["ORACLE_DSN"]
+    oracle_lib_dir = os.environ.get("ORACLE_LIB_DIR") or None
+    oracle_conn = LightOracleConnection(oracle_user, oracle_dsn, oracle_lib_dir)
     base_query_df = oracle_conn.execute_query(base_query)
     base_query_values = base_query_df.iloc[:, 0].tolist()
     query_generator.validate_base_query(base_query_values)
@@ -156,34 +162,42 @@ if __name__ == "__main__":
     parser.add_argument(
         "--remote-dir",
         type=str,
-        default="/Home/001574st/",
-        help="The remote SFTP directory where files will be uploaded. Default is '/Home/001574st/'."
+        default=os.environ.get("NSC_SFTP_REMOTE_DIR"),
+        help="The remote SFTP directory where files will be uploaded. Defaults to $NSC_SFTP_REMOTE_DIR."
     )
     parser.add_argument(
         "--hostname",
         type=str,
-        default="ftps.nslc.org",
-        help="The hostname of the SFTP server. Default is 'ftps.nslc.org'."
+        default=os.environ.get("NSC_SFTP_HOST", "ftps.nslc.org"),
+        help="The hostname of the SFTP server. Defaults to $NSC_SFTP_HOST, or 'ftps.nslc.org'."
     )
     parser.add_argument(
         "--port",
         type=int,
-        default=22,
-        help="The port for connecting to the SFTP server. Default is 22."
+        default=int(os.environ.get("NSC_SFTP_PORT", 22)),
+        help="The port for connecting to the SFTP server. Defaults to $NSC_SFTP_PORT, or 22."
     )
     parser.add_argument(
         "--username",
         type=str,
-        default="001574st",
-        help="The username for SFTP authentication. Default is '001574st'."
+        default=os.environ.get("NSC_SFTP_USERNAME"),
+        help="The username for SFTP authentication. Defaults to $NSC_SFTP_USERNAME."
     )
     parser.add_argument(
         "--private-key-path",
         type=str,
-        default="./keys/001574st_nsc_rsa",
-        help="The path to the private key for SFTP authentication. Default is './keys/001574st_nsc_rsa'."
+        default=os.environ.get("NSC_SFTP_PRIVATE_KEY_PATH"),
+        help="The path to the private key for SFTP authentication. Defaults to $NSC_SFTP_PRIVATE_KEY_PATH."
     )
     args = parser.parse_args()
+
+    missing = [name for name, val in [
+        ("--username/NSC_SFTP_USERNAME", args.username),
+        ("--private-key-path/NSC_SFTP_PRIVATE_KEY_PATH", args.private_key_path),
+        ("--remote-dir/NSC_SFTP_REMOTE_DIR", args.remote_dir),
+    ] if not val]
+    if missing:
+        parser.error(f"Missing required settings (set via .env or CLI flag): {', '.join(missing)}")
 
     main(
         sql_file=args.sql_file,

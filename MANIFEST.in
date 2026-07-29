@@ -1,8 +1,8 @@
 # Include all Python source files and non-Python files for the package
 recursive-include nsc_student_tracker *
 
-# Include the examples, cleaned_files, downloads, uploads, and keys directories
-recursive-include nsc_student_tracker/examples *
+# Include the query_files, cleaned_files, downloads, uploads, and keys directories
+recursive-include nsc_student_tracker/query_files *
 recursive-include nsc_student_tracker/cleaned_files *
 recursive-include nsc_student_tracker/downloads *
 recursive-include nsc_student_tracker/uploads *
@@ -20,7 +20,7 @@ global-exclude __pycache__/
 global-exclude .pytest_cache/
 
 # Include specific scripts and configuration files
-include nsc_student_tracker/config_example.py
+include nsc_student_tracker/.env.example
 include nsc_student_tracker/download_remote_file.py
 include nsc_student_tracker/process_downloaded_files.py
 include nsc_student_tracker/upload_pipeline.py

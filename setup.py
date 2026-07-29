@@ -30,11 +30,13 @@ setup(
         "paramiko>=2.7.2",
         "pytest>=6.2.1",
         "xlsxwriter>=3.1.1",
+        "python-dotenv>=1.0.0",
         "lightoracle @ git+https://github.com/GSU-Analytics/light_conn.git#egg=lightoracle",
     ],
     package_data={
         'nsc_student_tracker': [
-            'examples/*.py',
+            '.env.example',
+            'query_files/*.sql',
             'cleaned_files/*.xlsx',
             'downloads/*.csv',
             'uploads/*.txt',

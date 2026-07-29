@@ -11,7 +11,7 @@ Functionality:
 - Closes the SFTP connection after the download is complete.
 
 Usage:
-1. Ensure you have the correct SFTP server details and the file exists in the remote directory.
+1. Ensure you have a `.env` file (see `.env.example`) in this directory with your SFTP server details.
 2. Run the script with the --file-name argument to specify the file to download.
 
 Example:
@@ -19,19 +19,29 @@ python download_remote_file.py --file-name remote_sample.csv
 """
 
 import os
+import sys
 import argparse
+from dotenv import load_dotenv
 from nsc_student_tracker import FileManager
+
+load_dotenv()
 
 def main(file_name):
     # SFTP connection details
-    hostname = 'ftps.nslc.org'
-    port = 22
-    username = '001574st'
-    private_key_path = "./keys/001574st_nsc_rsa"  # Path to the private key for SFTP authentication
-
-    # Remote and local file paths
-    remote_dir = '/Home/001574st/receive'
+    hostname = os.environ.get("NSC_SFTP_HOST", "ftps.nslc.org")
+    port = int(os.environ.get("NSC_SFTP_PORT", 22))
+    username = os.environ.get("NSC_SFTP_USERNAME")
+    private_key_path = os.environ.get("NSC_SFTP_PRIVATE_KEY_PATH")
+    remote_dir = os.environ.get("NSC_SFTP_REMOTE_DIR")
     local_dir = './downloads'
+
+    missing = [name for name, val in [
+        ("NSC_SFTP_USERNAME", username),
+        ("NSC_SFTP_PRIVATE_KEY_PATH", private_key_path),
+        ("NSC_SFTP_REMOTE_DIR", remote_dir),
+    ] if not val]
+    if missing:
+        sys.exit(f"Missing required .env settings: {', '.join(missing)}")
 
     # Initialize the FileManager and create the SFTP client
     file_manager = FileManager()
