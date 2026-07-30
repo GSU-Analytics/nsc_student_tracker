@@ -32,13 +32,13 @@ def main(file_name):
     port = int(os.environ.get("NSC_SFTP_PORT", 22))
     username = os.environ.get("NSC_SFTP_USERNAME")
     private_key_path = os.environ.get("NSC_SFTP_PRIVATE_KEY_PATH")
-    remote_dir = os.environ.get("NSC_SFTP_REMOTE_DIR")
+    remote_dir = os.environ.get("NSC_SFTP_DOWNLOAD_DIR")
     local_dir = './downloads'
 
     missing = [name for name, val in [
         ("NSC_SFTP_USERNAME", username),
         ("NSC_SFTP_PRIVATE_KEY_PATH", private_key_path),
-        ("NSC_SFTP_REMOTE_DIR", remote_dir),
+        ("NSC_SFTP_DOWNLOAD_DIR", remote_dir),
     ] if not val]
     if missing:
         sys.exit(f"Missing required .env settings: {', '.join(missing)}")

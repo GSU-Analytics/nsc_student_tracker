@@ -52,8 +52,11 @@ NSC_SFTP_HOST=ftps.nslc.org
 NSC_SFTP_PORT=22
 NSC_SFTP_USERNAME=your_nsc_school_code
 NSC_SFTP_PRIVATE_KEY_PATH=./keys/your_nsc_rsa_key
-NSC_SFTP_REMOTE_DIR=/Home/your_nsc_school_code/receive
+NSC_SFTP_UPLOAD_DIR=/Home/your_nsc_school_code
+NSC_SFTP_DOWNLOAD_DIR=/Home/your_nsc_school_code/receive
 ```
+
+`NSC_SFTP_UPLOAD_DIR` and `NSC_SFTP_DOWNLOAD_DIR` are different folders: batch query files you send to NSC go in the account root (`NSC_SFTP_UPLOAD_DIR`), while report files NSC sends back land in a `receive` subfolder (`NSC_SFTP_DOWNLOAD_DIR`).
 
 `.env` is gitignored and never committed — it's the only place your credentials and school code live.
 

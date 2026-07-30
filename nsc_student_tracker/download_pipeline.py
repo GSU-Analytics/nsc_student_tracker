@@ -45,7 +45,7 @@ def main(
         port (int): The SFTP server port. Set via $NSC_SFTP_PORT or --port.
         username (str): The SFTP username. Set via $NSC_SFTP_USERNAME or --username.
         private_key_path (str): Path to the private key file. Set via $NSC_SFTP_PRIVATE_KEY_PATH or --private-key-path.
-        remote_dir (str): The remote directory path. Set via $NSC_SFTP_REMOTE_DIR or --remote-dir.
+        remote_dir (str): The remote directory path. Set via $NSC_SFTP_DOWNLOAD_DIR or --remote-dir.
         local_downloads_dir (str, optional): The local directory to download files to. Default is './downloads'.
         cleaned_files_dir (str, optional): The directory to save processed files. Default is './cleaned_files'.
         output_format (str, optional): Format for saving processed files ('csv' or 'excel'). Default is 'excel'.
@@ -134,8 +134,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "--remote-dir",
         type=str,
-        default=os.environ.get("NSC_SFTP_REMOTE_DIR"),
-        help="The remote directory path. Defaults to $NSC_SFTP_REMOTE_DIR."
+        default=os.environ.get("NSC_SFTP_DOWNLOAD_DIR"),
+        help="The remote directory path. Defaults to $NSC_SFTP_DOWNLOAD_DIR."
     )
     parser.add_argument(
         "--local-downloads-dir",
@@ -161,7 +161,7 @@ if __name__ == "__main__":
     missing = [name for name, val in [
         ("--username/NSC_SFTP_USERNAME", args.username),
         ("--private-key-path/NSC_SFTP_PRIVATE_KEY_PATH", args.private_key_path),
-        ("--remote-dir/NSC_SFTP_REMOTE_DIR", args.remote_dir),
+        ("--remote-dir/NSC_SFTP_DOWNLOAD_DIR", args.remote_dir),
     ] if not val]
     if missing:
         parser.error(f"Missing required settings (set via .env or CLI flag): {', '.join(missing)}")

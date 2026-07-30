@@ -162,8 +162,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "--remote-dir",
         type=str,
-        default=os.environ.get("NSC_SFTP_REMOTE_DIR"),
-        help="The remote SFTP directory where files will be uploaded. Defaults to $NSC_SFTP_REMOTE_DIR."
+        default=os.environ.get("NSC_SFTP_UPLOAD_DIR"),
+        help="The remote SFTP directory where files will be uploaded. Defaults to $NSC_SFTP_UPLOAD_DIR."
     )
     parser.add_argument(
         "--hostname",
@@ -194,7 +194,7 @@ if __name__ == "__main__":
     missing = [name for name, val in [
         ("--username/NSC_SFTP_USERNAME", args.username),
         ("--private-key-path/NSC_SFTP_PRIVATE_KEY_PATH", args.private_key_path),
-        ("--remote-dir/NSC_SFTP_REMOTE_DIR", args.remote_dir),
+        ("--remote-dir/NSC_SFTP_UPLOAD_DIR", args.remote_dir),
     ] if not val]
     if missing:
         parser.error(f"Missing required settings (set via .env or CLI flag): {', '.join(missing)}")
