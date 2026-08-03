@@ -64,9 +64,11 @@ def main(
     port,
     username,
     private_key_path,
+    search_begin_date=None,
 ):
     today_date = datetime.today().strftime('%Y%m%d')
-    search_begin_date = today_date  # Adjust as needed
+    if not search_begin_date:
+        search_begin_date = today_date
 
     # Initialize components
     file_manager = FileManager()
@@ -154,6 +156,15 @@ if __name__ == "__main__":
         help="The directory containing the SQL query files. Default is './query_files'."
     )
     parser.add_argument(
+        "--search-begin-date",
+        type=str,
+        default=os.environ.get("NSC_SEARCH_BEGIN_DATE"),
+        help=(
+            "Earliest enrollment date (YYYYMMDD) NSC should search from. Defaults to "
+            "$NSC_SEARCH_BEGIN_DATE, or today's date if neither is set."
+        )
+    )
+    parser.add_argument(
         "--upload-dir",
         type=str,
         default="./uploads",
@@ -209,4 +220,5 @@ if __name__ == "__main__":
         port=args.port,
         username=args.username,
         private_key_path=args.private_key_path,
+        search_begin_date=args.search_begin_date,
     )

@@ -47,6 +47,7 @@ Edit `.env` with your Oracle and NSC SFTP settings:
 ORACLE_USER=your_db_user
 ORACLE_DSN=host:port/service_name
 ORACLE_LIB_DIR=C:\path\to\instantclient
+NSC_SEARCH_BEGIN_DATE=20210801
 
 NSC_SFTP_HOST=ftps.nslc.org
 NSC_SFTP_PORT=22
@@ -57,6 +58,8 @@ NSC_SFTP_DOWNLOAD_DIR=/Home/your_nsc_school_code/receive
 ```
 
 `NSC_SFTP_UPLOAD_DIR` and `NSC_SFTP_DOWNLOAD_DIR` are different folders: batch query files you send to NSC go in the account root (`NSC_SFTP_UPLOAD_DIR`), while report files NSC sends back land in a `receive` subfolder (`NSC_SFTP_DOWNLOAD_DIR`).
+
+`NSC_SEARCH_BEGIN_DATE` sets how far back NSC searches for enrollment records (format `YYYYMMDD`). It's optional — if left unset, it silently defaults to **today's date**, which means NSC will only return enrollments beginning on or after the day you ran the query. Set it explicitly (or pass `--search-begin-date` per run) to control the historical window you actually want.
 
 `.env` is gitignored and never committed — it's the only place your credentials and school code live.
 
@@ -93,7 +96,7 @@ Once configured, run the scripts directly from the `nsc_student_tracker/` packag
 python upload_pipeline.py --sql-file sample_base_query.sql --report-type SE
 ```
 
-`--report-type` is one of `CO`, `DA`, `PA`, `SE`. SFTP settings default to your `.env` values but can be overridden per-run, e.g. `--remote-dir /custom/remote`.
+`--report-type` is one of `CO`, `DA`, `PA`, `SE`. SFTP settings default to your `.env` values but can be overridden per-run, e.g. `--remote-dir /custom/remote`. Same for the search window, e.g. `--search-begin-date 20210801`.
 
 **`validate_upload_file.py`** — checks a request file for correct formatting without uploading it. Useful for a dry run:
 
