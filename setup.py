@@ -8,7 +8,7 @@ with open("README.md", "r", encoding="utf-8") as fh:
 
 setup(
     name="nsc_student_tracker",
-    version="0.1.6",
+    version="0.1.7",
     author="Isaac Kerson",
     author_email="ikerson@gsu.edu",
     description="A package for processing NSC Student Tracker data and managing SFTP operations.",

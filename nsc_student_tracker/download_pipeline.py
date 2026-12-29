@@ -128,7 +128,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--private-key-path",
         type=str,
-        default=os.environ.get("NSC_SFTP_PRIVATE_KEY_PATH"),
+        default=os.path.expanduser(os.environ.get("NSC_SFTP_PRIVATE_KEY_PATH") or ""),
         help="The path to the private key for SFTP authentication. Defaults to $NSC_SFTP_PRIVATE_KEY_PATH."
     )
     parser.add_argument(
@@ -140,14 +140,14 @@ if __name__ == "__main__":
     parser.add_argument(
         "--local-downloads-dir",
         type=str,
-        default="./downloads",
-        help="The local directory to download files to. Default is './downloads'."
+        default=os.path.expanduser(os.environ.get("NSC_REPORT_DIR") or "./downloads"),
+        help="The local directory to download files to. Defaults to $NSC_REPORT_DIR, or './downloads'."
     )
     parser.add_argument(
         "--cleaned-files-dir",
         type=str,
-        default="./cleaned_files",
-        help="The directory where the cleaned files will be saved. Default is './cleaned_files'."
+        default=os.path.expanduser(os.environ.get("NSC_CLEANED_DIR") or "./cleaned_files"),
+        help="The directory where the cleaned files will be saved. Defaults to $NSC_CLEANED_DIR, or './cleaned_files'."
     )
     parser.add_argument(
         "--output-format",

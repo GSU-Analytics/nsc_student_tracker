@@ -152,8 +152,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "--query-dir",
         type=str,
-        default="./query_files",
-        help="The directory containing the SQL query files. Default is './query_files'."
+        default=os.path.expanduser(os.environ.get("NSC_QUERY_DIR") or "./query_files"),
+        help="The directory containing the SQL query files. Defaults to $NSC_QUERY_DIR, or './query_files'."
     )
     parser.add_argument(
         "--search-begin-date",
@@ -167,8 +167,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "--upload-dir",
         type=str,
-        default="./uploads",
-        help="The directory where the cleaned files will be saved and validated before upload. Default is './uploads'."
+        default=os.path.expanduser(os.environ.get("NSC_REQUEST_DIR") or "./uploads"),
+        help="The directory where the cleaned files will be saved and validated before upload. Defaults to $NSC_REQUEST_DIR, or './uploads'."
     )
     parser.add_argument(
         "--remote-dir",
@@ -197,7 +197,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--private-key-path",
         type=str,
-        default=os.environ.get("NSC_SFTP_PRIVATE_KEY_PATH"),
+        default=os.path.expanduser(os.environ.get("NSC_SFTP_PRIVATE_KEY_PATH") or ""),
         help="The path to the private key for SFTP authentication. Defaults to $NSC_SFTP_PRIVATE_KEY_PATH."
     )
     args = parser.parse_args()

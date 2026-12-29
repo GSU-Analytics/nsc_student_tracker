@@ -19,7 +19,10 @@ python validate_upload_file.py --file-name upload_sample.txt --upload-dir ./uplo
 
 import os
 import argparse
+from dotenv import load_dotenv
 from nsc_student_tracker import Validator
+
+load_dotenv()
 
 def main(file_name, upload_dir):
     # Construct the full file path
@@ -57,8 +60,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "--upload-dir",
         type=str,
-        default="./uploads",
-        help="The directory containing the file to validate. Default is './uploads'."
+        default=os.path.expanduser(os.environ.get("NSC_REQUEST_DIR") or "./uploads"),
+        help="The directory containing the file to validate. Defaults to $NSC_REQUEST_DIR, or './uploads'."
     )
     args = parser.parse_args()
 
