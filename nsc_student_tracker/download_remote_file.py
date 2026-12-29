@@ -26,14 +26,13 @@ from nsc_student_tracker import FileManager
 
 load_dotenv()
 
-def main(file_name):
+def main(file_name, local_dir='./downloads'):
     # SFTP connection details
     hostname = os.environ.get("NSC_SFTP_HOST", "ftps.nslc.org")
     port = int(os.environ.get("NSC_SFTP_PORT", 22))
     username = os.environ.get("NSC_SFTP_USERNAME")
-    private_key_path = os.environ.get("NSC_SFTP_PRIVATE_KEY_PATH")
+    private_key_path = os.path.expanduser(os.environ.get("NSC_SFTP_PRIVATE_KEY_PATH") or "")
     remote_dir = os.environ.get("NSC_SFTP_DOWNLOAD_DIR")
-    local_dir = './downloads'
 
     missing = [name for name, val in [
         ("NSC_SFTP_USERNAME", username),
@@ -71,5 +70,11 @@ if __name__ == "__main__":
         required=True,
         help="The name of the file to download from the SFTP server."
     )
+    parser.add_argument(
+        "--local-downloads-dir",
+        type=str,
+        default=os.path.expanduser(os.environ.get("NSC_REPORT_DIR") or "./downloads"),
+        help="The local directory to download files to. Defaults to $NSC_REPORT_DIR, or './downloads'."
+    )
     args = parser.parse_args()
-    main(args.file_name)
+    main(args.file_name, args.local_downloads_dir)

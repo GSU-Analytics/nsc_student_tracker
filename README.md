@@ -63,6 +63,15 @@ NSC_SFTP_DOWNLOAD_DIR=/Home/your_nsc_school_code/receive
 
 `.env` is gitignored and never committed — it's the only place your credentials and school code live.
 
+By default, the scripts read and write in the folders beside them. To keep student data outside the repo, set any of these in `.env`. Command-line options override them.
+
+| Setting | Holds | Default |
+|---|---|---|
+| `NSC_QUERY_DIR` | base queries | `./query_files` |
+| `NSC_REQUEST_DIR` | request files sent to NSC | `./uploads` |
+| `NSC_REPORT_DIR` | reports received from NSC | `./downloads` |
+| `NSC_CLEANED_DIR` | cleaned reports | `./cleaned_files` |
+
 **b. Drop in your RSA key**
 
 Place your NSC-issued private key in `keys/`:
@@ -143,8 +152,10 @@ Tests use their own generated fixtures (`tests/conftest.py`) and don't depend on
 If you want `nsc_student_tracker` as a library in another project rather than working in a clone of this repo, install it from GitHub:
 
 ```bash
-pip install git+https://github.com/GSU-Analytics/nsc_student_tracker.git
+pip install git+https://github.com/GSU-Analytics/nsc_student_tracker.git@v0.1.7
 ```
+
+Name a version, as above, so that a later release cannot change your project.
 
 Then, from the directory where you want to work, scaffold it with the same scripts, sample data, and `.env.example`/`keys/`/`query_files/` folders described above:
 

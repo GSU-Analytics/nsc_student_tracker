@@ -19,7 +19,10 @@ python process_download_file.py --file-name sample.csv --output-format excel --d
 
 import os
 import argparse
+from dotenv import load_dotenv
 from nsc_student_tracker import NSCDataProcessor
+
+load_dotenv()
 
 def main(input_file, downloads_dir, cleaned_files_dir, output_format):
     # Construct full paths
@@ -49,14 +52,14 @@ if __name__ == "__main__":
     parser.add_argument(
         "--downloads-dir",
         type=str,
-        default="./downloads",
-        help="The directory containing the input file. Default is './downloads'."
+        default=os.path.expanduser(os.environ.get("NSC_REPORT_DIR") or "./downloads"),
+        help="The directory containing the input file. Defaults to $NSC_REPORT_DIR, or './downloads'."
     )
     parser.add_argument(
         "--cleaned-files-dir",
         type=str,
-        default="./cleaned_files",
-        help="The directory where the cleaned files will be saved. Default is './cleaned_files'."
+        default=os.path.expanduser(os.environ.get("NSC_CLEANED_DIR") or "./cleaned_files"),
+        help="The directory where the cleaned files will be saved. Defaults to $NSC_CLEANED_DIR, or './cleaned_files'."
     )
     parser.add_argument(
         "--output-format",
